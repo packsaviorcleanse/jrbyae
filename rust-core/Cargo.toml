@@ -1,0 +1,22 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+[package]
+name = "v9-kernel"
+version = "9.0.0"
+edition = "2021"
+publish = false
+license-file = "../LICENSE"
+description = "AETHER-V9 Zero-GC Quantitative Signal, Exit, Risk & 18-Core WFO Kernel"
+
+[[bin]]
+name = "v9-kernel"
+path = "src/main.rs"
+
+[dependencies]
+# Zero external dependencies by design (pure Rust std for 1.5s builds, <1MB binary, <4MB RSS).
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = true

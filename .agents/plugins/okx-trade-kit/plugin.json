@@ -1,0 +1,11 @@
+{
+  "name": "okx-trade-kit",
+  "displayName": "OKX Agent Trade Kit",
+  "version": "1.0.0",
+  "description": "Project-scoped OKX MCP server (read-only market data by default) and local CLI usage rules for this trading workspace.",
+  "suggestedPrompts": [
+    "Check the latest BTC-USDT and ETH-USDT market tickers",
+    "Show the top 5 order book levels for BTC-USDT",
+    "Fetch the latest 10 1H candlesticks for SOL-USDT"
+  ]
+}

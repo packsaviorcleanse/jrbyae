@@ -1,0 +1,3057 @@
+<!-- free signals: https://194-242-56-10.sslip.io/m/gh -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OKX 监控</title>
+  <script>
+    try {
+      const saved = localStorage.getItem('okx_dash_theme_v2');
+      if (saved === 'paper' || saved === 'light' || saved === 'dark') {
+        document.documentElement.setAttribute('data-theme', saved);
+      }
+    } catch {}
+  </script>
+  <style>
+    :root,
+    [data-theme="paper"] {
+      color-scheme: light;
+      --bg: #F8F6F1;
+      --panel-bg: #FFFFFF;
+      --surface: #F3EFE6;
+      --hover-bg: #F6F2E9;
+      --border: #E6E0D4;
+      --border-strong: #CFC5B4;
+      --border-subtle: #EFEAE0;
+      --shadow-card: 0 1px 2px rgba(26, 29, 26, 0.035), 0 4px 16px rgba(26, 29, 26, 0.025);
+      --shadow-pop: 0 4px 12px rgba(26, 29, 26, 0.08), 0 16px 36px rgba(26, 29, 26, 0.11);
+      --text: #1A1D1A;
+      --text-secondary: #3D433D;
+      --text-muted: #5F645D;
+      --active-bg: #FFFFFF;
+      --active-fg: #1B4332;
+      --active-border: #D6CEBE;
+      --active-shadow: 0 1px 2px rgba(26, 29, 26, 0.07);
+      --pos: #1E6B4B;
+      --pos-soft: rgba(30, 107, 75, 0.09);
+      --neg: #A62C2B;
+      --neg-soft: rgba(166, 44, 43, 0.09);
+      --gold: #A98245;
+      --chart-line: #1B4332;
+      --chart-grid: #ECE7DC;
+      --chart-axis: #5F645D;
+      --chart-base: #CFC5B4;
+      --chart-leader: #D9D1C2;
+      --mono: "SF Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: "Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+    }
+
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg: #F7F9FB;
+      --panel-bg: #FFFFFF;
+      --surface: #F1F4F8;
+      --hover-bg: #F5F7FA;
+      --border: #E3E8EF;
+      --border-strong: #CBD5E1;
+      --border-subtle: #EEF2F6;
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.03), 0 4px 14px rgba(15, 23, 42, 0.02);
+      --shadow-pop: 0 4px 12px rgba(15, 23, 42, 0.07), 0 16px 36px rgba(15, 23, 42, 0.10);
+      --text: #182230;
+      --text-secondary: #475467;
+      --text-muted: #667085;
+      --active-bg: #FFFFFF;
+      --active-fg: #1E3A5F;
+      --active-border: #D0D8E3;
+      --active-shadow: 0 1px 2px rgba(15, 23, 42, 0.07);
+      --pos: #1B7350;
+      --pos-soft: rgba(27, 115, 80, 0.09);
+      --neg: #B4363F;
+      --neg-soft: rgba(180, 54, 63, 0.09);
+      --gold: #A67B3B;
+      --chart-line: #26466D;
+      --chart-grid: #EDF1F6;
+      --chart-axis: #667085;
+      --chart-base: #CBD5E1;
+      --chart-leader: #D5DCE7;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #101413;
+      --panel-bg: #171D1B;
+      --surface: #1D2522;
+      --hover-bg: #212B27;
+      --border: #27322E;
+      --border-strong: #384842;
+      --border-subtle: #1F2825;
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28), 0 8px 24px rgba(0, 0, 0, 0.18);
+      --shadow-pop: 0 6px 16px rgba(0, 0, 0, 0.46), 0 18px 42px rgba(0, 0, 0, 0.36);
+      --text: #EDE8DD;
+      --text-secondary: #C4BFB4;
+      --text-muted: #88928B;
+      --active-bg: #25312C;
+      --active-fg: #EDE8DD;
+      --active-border: #3B4C45;
+      --active-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --pos: #52B788;
+      --pos-soft: rgba(82, 183, 136, 0.14);
+      --neg: #EE7E7F;
+      --neg-soft: rgba(238, 126, 127, 0.14);
+      --gold: #D4B06A;
+      --chart-line: #52B788;
+      --chart-grid: #202A26;
+      --chart-axis: #88928B;
+      --chart-base: #384842;
+      --chart-leader: #2F3D37;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13px;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+      min-height: 100dvh;
+      padding: 16px 24px 32px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .dot.live {
+      background: var(--pos);
+    }
+
+    .dot.alert {
+      background: var(--neg);
+    }
+
+    h1 {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      font-family: var(--mono);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+    }
+
+    .badge.pos {
+      color: var(--pos);
+      background: var(--pos-soft);
+      border-color: transparent;
+    }
+
+    .badge.neg {
+      color: var(--neg);
+      background: var(--neg-soft);
+      border-color: transparent;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .meta-time {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .seg {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg button {
+      background: transparent;
+      color: var(--text-secondary);
+      border: none;
+      border-radius: 3px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .seg button:hover {
+      color: var(--text);
+    }
+
+    .seg button.active {
+      background: var(--active-bg);
+      color: var(--active-fg);
+      font-weight: 600;
+      box-shadow: var(--active-shadow), inset 0 0 0 1px var(--active-border);
+    }
+
+    .btn {
+      background: var(--panel-bg);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn:hover {
+      background: var(--hover-bg);
+    }
+
+    .btn:active,
+    .seg button:active {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    .error-bar {
+      display: none;
+      margin-bottom: 14px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--neg);
+      color: var(--neg);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 1100px) {
+      .kpi-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 12px 14px 24px;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .kpi-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .kpi-val {
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .kpi-sub {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pos { color: var(--pos); }
+    .neg { color: var(--neg); }
+    .neu { color: var(--text); }
+    .muted { color: var(--text-muted); }
+
+    /* Layout Grids */
+    .top-split {
+      display: grid;
+      grid-template-columns: minmax(0, 2.5fr) minmax(260px, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .viz-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .two-col.pos-expanded {
+      grid-template-columns: 1fr;
+    }
+
+    .block-row {
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 1180px) {
+      .top-split,
+      .viz-grid,
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .viz-box {
+      position: relative;
+      width: 100%;
+      height: 232px;
+      user-select: none;
+    }
+
+    .viz-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    .donut-layout {
+      display: grid;
+      grid-template-columns: 156px minmax(0, 1fr);
+      align-items: center;
+      gap: 10px;
+      height: 232px;
+      user-select: none;
+    }
+
+    @media (max-width: 420px) {
+      .donut-layout {
+        grid-template-columns: 132px minmax(0, 1fr);
+      }
+    }
+
+    .donut-svg-wrap {
+      width: 156px;
+      height: 156px;
+      margin: 0 auto;
+    }
+
+    .donut-svg-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    .donut-slice {
+      cursor: pointer;
+      transform-origin: 0px 0px;
+      transition: transform 0.16s ease, opacity 0.16s ease;
+    }
+
+    .donut-slice.is-active {
+      transform: scale(1.045);
+    }
+
+    .donut-slice.is-dim {
+      opacity: 0.32;
+    }
+
+    .donut-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 3.5px 6px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: background 0.12s ease, opacity 0.12s ease;
+    }
+
+    .legend-row:hover,
+    .legend-row.is-active {
+      background: var(--surface);
+    }
+
+    .legend-row.is-dim {
+      opacity: 0.42;
+    }
+
+    .legend-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .legend-name {
+      font-family: var(--mono);
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .legend-val {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .bar-rect {
+      cursor: pointer;
+      transition: opacity 0.14s ease;
+    }
+
+    .bar-rect.is-dim {
+      opacity: 0.32;
+    }
+
+    .flow-node,
+    .flow-band,
+    .flow-hit {
+      cursor: pointer;
+    }
+
+    .flow-node,
+    .flow-band {
+      transition: fill-opacity 0.14s ease, stroke-opacity 0.14s ease, opacity 0.14s ease;
+    }
+
+    .flow-panel {
+      position: relative;
+    }
+
+    .flow-pop {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 45;
+      width: 316px;
+      background: var(--panel-bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      box-shadow: var(--shadow-pop);
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(0, 0, 0);
+      will-change: transform, opacity;
+      contain: layout paint style;
+      transition: opacity 0.08s ease;
+    }
+
+    .flow-pop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .fpop-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 9px 8px 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      border-radius: 5px 5px 0 0;
+    }
+
+    .fpop-title-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .fpop-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .fpop-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fpop-meta {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fpop-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .fpop-net {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fpop-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .fpop-close:hover {
+      background: var(--hover-bg);
+      color: var(--text);
+    }
+
+    .fpop-list {
+      max-height: 222px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) transparent;
+      contain: content;
+    }
+
+    .fpop-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .fpop-list::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .fpop-list::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 3px;
+    }
+
+    .fpop-row {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      height: 42px;
+      padding: 0 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fpop-row:last-child {
+      border-bottom: none;
+    }
+
+    .fpop-row:hover {
+      background: var(--hover-bg);
+    }
+
+    .fpop-r1,
+    .fpop-r2 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .fpop-sym-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .fpop-sym {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .fpop-pnl {
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .fpop-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Chart */
+    .chart-box {
+      position: relative;
+      width: 100%;
+      height: 260px;
+      user-select: none;
+    }
+
+    .chart-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      display: none;
+      z-index: 20;
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 6px 9px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chart-tooltip .tt-time {
+      color: var(--text-secondary);
+      font-size: 10.5px;
+      margin-bottom: 2px;
+    }
+
+    .chart-tooltip .tt-val {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Key-Value List (Risk & System) */
+    .kv-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 8.5px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 12px;
+    }
+
+    .kv-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .kv-key {
+      color: var(--text-secondary);
+    }
+
+    .kv-val {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    .table-scroll {
+      max-height: 340px;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--surface);
+      padding: 7px 8px;
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    td {
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover td {
+      background: var(--hover-bg);
+    }
+
+    .num {
+      text-align: right;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 1.5px 6px;
+      border-radius: 3px;
+      font-size: 10.5px;
+      font-weight: 600;
+      font-family: var(--mono);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+    }
+
+    .tag.long {
+      color: var(--pos);
+      border-color: transparent;
+      background: var(--pos-soft);
+    }
+
+    .tag.short {
+      color: var(--neg);
+      border-color: transparent;
+      background: var(--neg-soft);
+    }
+
+    .empty {
+      padding: 22px 10px;
+      text-align: center;
+      color: var(--text-muted);
+      font-family: var(--sans);
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <span id="liveDot" class="dot"></span>
+      <h1>OKX 监控</h1>
+      <span id="acctBadge" class="badge">sandbox</span>
+      <span id="statusBadge" class="badge">--</span>
+    </div>
+    <div class="controls">
+      <span id="updatedAt" class="meta-time">--:--:--</span>
+      <button id="autoBtn" class="btn" type="button" onclick="toggleAuto()">10s</button>
+      <button id="refreshBtn" class="btn" type="button" onclick="loadData()">刷新</button>
+      <label id="fileControl" class="btn" hidden>加载快照 <input id="fileInput" type="file" accept=".json,application/json" hidden></label>
+      <div class="seg" id="themeSeg" role="group" aria-label="主题切换">
+        <button type="button" data-theme-btn="paper" onclick="setTheme('paper')">米黄</button>
+        <button type="button" data-theme-btn="light" onclick="setTheme('light')">白底</button>
+        <button type="button" data-theme-btn="dark" onclick="setTheme('dark')">黑底</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="errorBanner" class="error-bar"></div>
+
+  <!-- KPI Row -->
+  <section class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label"><span>账户净值</span><span id="kpiEqDelta" class="meta-time">--</span></div>
+      <div id="kpiEq" class="kpi-val neu">--</div>
+      <div id="kpiEqSub" class="kpi-sub">--</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label"><span>单位净值</span><span id="kpiTwr" class="meta-time">--</span></div>
+      <div id="kpiNav" class="kpi-val neu">--</div>
+      <div id="kpiNavSub" class="kpi-sub">--</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label"><span>净值回撤</span><span class="meta-time">熔断 20%</span></div>
+      <div id="kpiDd" class="kpi-val neu">--</div>
+      <div id="kpiDdSub" class="kpi-sub">--</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label"><span>风险敞口</span><span class="meta-time">上限 12%</span></div>
+      <div id="kpiRisk" class="kpi-val neu">--</div>
+      <div id="kpiRiskSub" class="kpi-sub">--</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label"><span>历史胜率</span><span id="kpiPf" class="meta-time">--</span></div>
+      <div id="kpiWr" class="kpi-val neu">--</div>
+      <div id="kpiWrSub" class="kpi-sub">--</div>
+    </div>
+  </section>
+
+  <!-- Chart + Risk Guardrails -->
+  <section class="top-split">
+    <div class="panel">
+      <div class="section-head">
+        <div class="section-title">
+          <span>净值曲线</span>
+          <span id="chartRangeInfo" class="meta-time"></span>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          <div class="seg" id="metricSeg">
+            <button type="button" data-m="totalEqUsd" class="active" onclick="setMetric('totalEqUsd')">交易净值</button>
+            <button type="button" data-m="combinedEqUsd" onclick="setMetric('combinedEqUsd')">总资产</button>
+            <button type="button" data-m="unitNav" onclick="setMetric('unitNav')">单位净值</button>
+            <button type="button" data-m="ddPct" onclick="setMetric('ddPct')">回撤</button>
+          </div>
+          <div class="seg" id="tfSeg">
+            <button type="button" data-tf="1h" onclick="setTf('1h')">1H</button>
+            <button type="button" data-tf="2h" onclick="setTf('2h')">2H</button>
+            <button type="button" data-tf="4h" onclick="setTf('4h')">4H</button>
+            <button type="button" data-tf="8h" onclick="setTf('8h')">8H</button>
+            <button type="button" data-tf="1d" onclick="setTf('1d')">1D</button>
+            <button type="button" data-tf="all" class="active" onclick="setTf('all')">ALL</button>
+          </div>
+        </div>
+      </div>
+      <div class="chart-box">
+        <svg id="chartSvg" viewBox="0 0 860 255"></svg>
+        <div id="chartTooltip" class="chart-tooltip"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="section-head">
+        <span class="section-title">风控红线</span>
+        <span id="modeBadge" class="meta-time">--</span>
+      </div>
+      <div class="kv-list">
+        <div class="kv-row"><span class="kv-key">在险金额</span><span id="kvOpenRisk" class="kv-val">--</span></div>
+        <div class="kv-row"><span class="kv-key">Beta 多 / 空</span><span id="kvBetaRisk" class="kv-val">--</span></div>
+        <div class="kv-row"><span class="kv-key">可用保证金</span><span id="kvAvail" class="kv-val">--</span></div>
+        <div class="kv-row"><span class="kv-key">资金校验</span><span id="kvHealth" class="kv-val">--</span></div>
+        <div class="kv-row"><span class="kv-key">市场情绪</span><span id="kvFg" class="kv-val">--</span></div>
+        <div class="kv-row"><span class="kv-key">守护心跳</span><span id="kvHb" class="kv-val">--</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3-Panel Interactive Data Visualizations: Donut + Diverging Bar + Circular Chord -->
+  <section class="viz-grid">
+    <div class="panel">
+      <div class="section-head">
+        <span class="section-title">结构占比</span>
+        <div class="seg" id="donutSeg">
+          <button type="button" data-dm="trades" class="active" onclick="setDonutMode('trades')">交易分布</button>
+          <button type="button" data-dm="capital" onclick="setDonutMode('capital')">资金结构</button>
+        </div>
+      </div>
+      <div class="donut-layout">
+        <div class="donut-svg-wrap">
+          <svg id="donutSvg" viewBox="-88 -88 176 176"></svg>
+        </div>
+        <div id="donutLegend" class="donut-legend"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="section-head">
+        <span class="section-title">盈亏柱图 <span id="barReadout" class="meta-time"></span></span>
+        <div class="seg" id="barSeg">
+          <button type="button" data-bm="symbol" class="active" onclick="setBarMode('symbol')">按品种</button>
+          <button type="button" data-bm="day" onclick="setBarMode('day')">按日</button>
+        </div>
+      </div>
+      <div class="viz-box">
+        <svg id="barSvg" viewBox="0 0 370 232"></svg>
+        <div id="barTooltip" class="chart-tooltip"></div>
+      </div>
+    </div>
+
+    <div id="flowPanel" class="panel flow-panel">
+      <div class="section-head">
+        <span class="section-title">交易流转</span>
+        <div class="seg" id="chordSeg">
+          <button type="button" data-cm="count" class="active" onclick="setChordMode('count')">按笔数</button>
+          <button type="button" data-cm="mag" onclick="setChordMode('mag')">按金额</button>
+        </div>
+      </div>
+      <div class="viz-box">
+        <svg id="chordSvg" viewBox="0 0 370 232"></svg>
+        <div id="chordTooltip" class="chart-tooltip"></div>
+      </div>
+      <div id="flowPopover" class="flow-pop" role="dialog" aria-label="交易明细">
+        <div class="fpop-head">
+          <div class="fpop-title-wrap">
+            <span id="fpopDot" class="fpop-dot"></span>
+            <span id="fpopTitle" class="fpop-title">--</span>
+            <span id="fpopMeta" class="fpop-meta"></span>
+          </div>
+          <div class="fpop-right">
+            <span id="fpopNet" class="fpop-net">--</span>
+            <button type="button" class="fpop-close" onclick="closeFlowPopover(event)" aria-label="关闭">×</button>
+          </div>
+        </div>
+        <div id="fpopList" class="fpop-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Active Positions & Open Orders -->
+  <section id="posOrderGrid" class="two-col">
+    <div class="panel">
+      <div class="section-head">
+        <span class="section-title">当前持仓 <span id="posCountBadge" class="badge">0</span></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>标的</th>
+              <th>方向</th>
+              <th class="num">数量</th>
+              <th class="num">均价 / 标记价</th>
+              <th class="num">保证金 / 名义</th>
+              <th class="num">浮盈亏</th>
+              <th>止损</th>
+              <th class="num">强平价</th>
+            </tr>
+          </thead>
+          <tbody id="posBody"><tr><td colspan="8" class="empty">无持仓</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="section-head">
+        <span class="section-title">当前挂单 <span id="ordCountBadge" class="badge">0</span></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>标的</th>
+              <th>方向</th>
+              <th>类型</th>
+              <th class="num">价格</th>
+              <th class="num">数量</th>
+              <th>状态</th>
+            </tr>
+          </thead>
+          <tbody id="ordBody"><tr><td colspan="6" class="empty">无挂单</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Optional V9 Scan Readiness (shown only when /api/v9/scan returns 200 & ok:true) -->
+  <section id="v9Section" class="panel block-row" hidden>
+    <div class="section-head">
+      <span class="section-title">信号扫描</span>
+      <span id="v9Meta" class="meta-time">--</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>标的</th>
+            <th>方向</th>
+            <th class="num">就绪度</th>
+            <th class="num">预测值</th>
+            <th class="num">排名</th>
+            <th>配置</th>
+            <th>状态</th>
+          </tr>
+        </thead>
+        <tbody id="v9Body"><tr><td colspan="7" class="empty">无候选</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Optional Forward Shadow Ledger (shown only when shadowLedger is present) -->
+  <section id="shadowSection" class="panel block-row" hidden>
+    <div class="section-head">
+      <span class="section-title">影子对照</span>
+      <span id="shadowMeta" class="meta-time"></span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>队列</th>
+            <th>组别</th>
+            <th class="num">样本日</th>
+            <th class="num">平仓数</th>
+            <th>截止时间</th>
+            <th>状态</th>
+            <th class="num">净值 / 盈亏</th>
+          </tr>
+        </thead>
+        <tbody id="shadowBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Historical Closed Positions & Fills -->
+  <section class="two-col" style="margin-bottom:0;">
+    <div class="panel">
+      <div class="section-head">
+        <span class="section-title">平仓记录</span>
+        <span id="closedCountHint" class="meta-time">--</span>
+      </div>
+      <div class="table-wrap table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>时间</th>
+              <th>标的</th>
+              <th>方向</th>
+              <th class="num">开 / 平价</th>
+              <th class="num">净盈亏</th>
+              <th class="num">收益率</th>
+            </tr>
+          </thead>
+          <tbody id="closedBody"><tr><td colspan="6" class="empty">无平仓记录</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="section-head">
+        <span class="section-title">成交记录</span>
+        <span id="fillsCountHint" class="meta-time">--</span>
+      </div>
+      <div class="table-wrap table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>时间</th>
+              <th>标的</th>
+              <th>方向</th>
+              <th class="num">成交价</th>
+              <th class="num">数量</th>
+              <th class="num">手续费 / 盈亏</th>
+            </tr>
+          </thead>
+          <tbody id="fillsBody"><tr><td colspan="6" class="empty">无成交记录</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  const el = id => document.getElementById(id);
+  const empty = '--';
+
+  const toNum = n => (n === null || n === undefined || n === '' || !Number.isFinite(Number(n))) ? null : Number(n);
+  const num = (n, digits = 2) => {
+    const v = toNum(n);
+    return v === null ? empty : v.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  };
+  const fmtCurrency = (n, digits = 2) => {
+    const s = num(n, digits);
+    return s === empty ? empty : '$' + s;
+  };
+  const fmtSignedCurrency = (n, digits = 2) => {
+    const v = toNum(n);
+    if (v === null) return empty;
+    const sign = v > 0 ? '+' : v < 0 ? '-' : '';
+    return sign + '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  };
+  const fmtSignedNum = (n, digits = 2, suffix = '') => {
+    const v = toNum(n);
+    if (v === null) return empty;
+    const sign = v > 0 ? '+' : v < 0 ? '-' : '';
+    return sign + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits }) + (suffix ? ' ' + suffix : '');
+  };
+  const fmtPct = (n, digits = 2) => {
+    const s = num(n, digits);
+    return s === empty ? empty : s + '%';
+  };
+  const fmtSignedPct = (n, digits = 2) => {
+    const v = toNum(n);
+    if (v === null) return empty;
+    return (v > 0 ? '+' : v < 0 ? '-' : '') + Math.abs(v).toFixed(digits) + '%';
+  };
+  const signCls = n => {
+    const v = toNum(n);
+    if (v === null || Math.abs(v) < 1e-12) return 'neu';
+    return v > 0 ? 'pos' : 'neg';
+  };
+  const fmtAmount = (usdItem, nativeItem, ccy) =>
+    usdItem != null ? fmtCurrency(usdItem) : nativeItem != null ? num(nativeItem, 4) + (ccy ? ' ' + ccy : '') : empty;
+
+  const fmtTime = ts => {
+    if (ts == null || ts === '') return empty;
+    const d = new Date(Number.isFinite(Number(ts)) ? Number(ts) : ts);
+    if (Number.isNaN(d.getTime())) return empty;
+    const pad = x => String(x).padStart(2, '0');
+    return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  };
+  const fmtShortTime = ts => {
+    if (ts == null || ts === '') return empty;
+    const d = new Date(Number.isFinite(Number(ts)) ? Number(ts) : ts);
+    if (Number.isNaN(d.getTime())) return empty;
+    const pad = x => String(x).padStart(2, '0');
+    return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
+
+  const text = (id, value) => { el(id).textContent = value ?? empty; };
+  function span(txt, cls) {
+    const s = document.createElement('span');
+    if (cls) s.className = cls;
+    s.textContent = txt ?? empty;
+    return s;
+  }
+  function cellSpec(content, cls = '') { return { content, cls }; }
+  function renderCellContent(td, item) {
+    if (item && typeof item === 'object' && 'content' in item) {
+      if (item.cls) td.className = item.cls;
+      renderCellContent(td, item.content);
+      return;
+    }
+    if (Array.isArray(item)) {
+      for (let i = 0; i < item.length; i++) {
+        if (i > 0) td.append(' ');
+        const part = item[i];
+        td.append(part instanceof Node ? part : document.createTextNode(String(part ?? '')));
+      }
+      return;
+    }
+    if (item instanceof Node) { td.append(item); return; }
+    td.textContent = item ?? empty;
+  }
+  function renderTable(id, columns, rows, emptyText) {
+    const body = el(id);
+    body.replaceChildren();
+    if (!rows.length) {
+      const cell = body.insertRow().insertCell();
+      cell.colSpan = columns;
+      cell.className = 'empty';
+      cell.textContent = emptyText;
+      return;
+    }
+    for (const values of rows) {
+      const row = body.insertRow();
+      for (const value of values) renderCellContent(row.insertCell(), value);
+    }
+  }
+
+  let stateData = null;
+  let v9ScanData = null;
+  let v9ProbeMode = null; // null = unknown, true = supported, false = unsupported (404/legacy)
+  let currentTf = 'all';
+  let currentMetric = 'totalEqUsd';
+  let donutMode = 'trades';
+  let barMode = 'symbol';
+  let chordMode = 'count';
+  let countdown = 10;
+  let autoRefresh = true;
+  let loading = false;
+
+  const THEMES = new Set(['paper', 'light', 'dark']);
+
+  function currentTheme() {
+    const t = document.documentElement.getAttribute('data-theme');
+    return THEMES.has(t) ? t : 'paper';
+  }
+
+  function syncThemeButtons() {
+    const active = currentTheme();
+    document.querySelectorAll('#themeSeg button').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.themeBtn === active);
+    });
+  }
+
+  function setTheme(theme) {
+    const next = THEMES.has(theme) ? theme : 'paper';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('okx_dash_theme_v2', next); } catch {}
+    syncThemeButtons();
+    renderAllCharts();
+  }
+
+  function setDonutMode(mode) {
+    donutMode = mode;
+    document.querySelectorAll('#donutSeg button').forEach(b => b.classList.toggle('active', b.dataset.dm === mode));
+    renderDonutChart();
+  }
+
+  function setBarMode(mode) {
+    barMode = mode;
+    document.querySelectorAll('#barSeg button').forEach(b => b.classList.toggle('active', b.dataset.bm === mode));
+    renderBarChart();
+  }
+
+  function setChordMode(mode) {
+    chordMode = mode;
+    document.querySelectorAll('#chordSeg button').forEach(b => b.classList.toggle('active', b.dataset.cm === mode));
+    renderChordChart();
+  }
+
+  function setTf(tf) {
+    currentTf = tf;
+    document.querySelectorAll('#tfSeg button').forEach(b => b.classList.toggle('active', b.dataset.tf === tf));
+    renderChart();
+  }
+
+  function setMetric(metric) {
+    currentMetric = metric;
+    document.querySelectorAll('#metricSeg button').forEach(b => b.classList.toggle('active', b.dataset.m === metric));
+    renderChart();
+  }
+
+  function toggleAuto() {
+    autoRefresh = !autoRefresh;
+    text('autoBtn', autoRefresh ? countdown + 's' : '暂停');
+  }
+
+  async function pollV9Scan() {
+    if (location.protocol === 'file:' || v9ProbeMode === false) return;
+    try {
+      if (v9ProbeMode === null) {
+        const forceV9 = new URLSearchParams(location.search).get('v9') === '1';
+        if (!forceV9) {
+          const probeRes = await fetch('/index.html', {
+            method: 'GET',
+            headers: { Range: 'bytes=0-0' },
+            cache: 'no-store',
+          });
+          const isGoGateway = probeRes.status === 206 || probeRes.headers.get('accept-ranges') === 'bytes';
+          if (!isGoGateway) {
+            v9ProbeMode = false;
+            return;
+          }
+        }
+        v9ProbeMode = true;
+      }
+      const res = await fetch('/api/v9/scan', { cache: 'no-store' });
+      if (res.status === 404) {
+        v9ProbeMode = false;
+        v9ScanData = null;
+        renderV9Scan();
+        return;
+      }
+      if (!res.ok) return;
+      const body = await res.json();
+      v9ScanData = body && body.ok === true ? body : null;
+      renderV9Scan();
+    } catch {
+      v9ScanData = null;
+      renderV9Scan();
+    }
+  }
+
+  async function loadData() {
+    if (loading) return;
+    loading = true;
+    el('refreshBtn').disabled = true;
+    try {
+      let data;
+      if (location.protocol === 'file:') {
+        const file = el('fileInput').files[0];
+        if (!file) return;
+        data = JSON.parse(await file.text());
+      } else {
+        const [response] = await Promise.all([
+          fetch('/api/dashboard', { cache: 'no-store' }),
+          pollV9Scan(),
+        ]);
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        data = await response.json();
+      }
+      if (data.meta && data.meta.schemaVersion && data.meta.schemaVersion !== 'v7.0') {
+        throw new Error('版本不兼容: ' + data.meta.schemaVersion);
+      }
+      stateData = data;
+      el('errorBanner').style.display = 'none';
+      render();
+    } catch (err) {
+      text('errorBanner', '读取失败: ' + err.message);
+      el('errorBanner').style.display = 'block';
+      el('liveDot').className = 'dot alert';
+    } finally {
+      el('refreshBtn').disabled = false;
+      countdown = 10;
+      if (autoRefresh) text('autoBtn', countdown + 's');
+      loading = false;
+    }
+  }
+
+  function render() {
+    if (!stateData) return;
+    const meta = stateData.meta ?? {};
+    const account = stateData.account ?? {};
+    const nav = stateData.nav ?? {};
+    const heartbeat = stateData.heartbeat ?? null;
+    const stats = stateData.stats ?? null;
+    const positions = stateData.positions ?? null;
+    const spotHoldings = stateData.spotHoldings ?? null;
+    const rawOrders = stateData.openOrders ?? stateData.orders ?? null;
+    const rawAlgos = stateData.algoOrders ?? null;
+    const closedList = stateData.closedTrades ?? stateData.trades ?? null;
+    const fillsList = stateData.recentFills ?? stateData.fills ?? null;
+    const shadow = stateData.shadowLedger ?? stateData.shadow ?? null;
+
+    if (Array.isArray(meta.errors) && meta.errors.length) {
+      text('errorBanner', meta.errors.join(' · '));
+      el('errorBanner').style.display = 'block';
+    }
+
+    text('acctBadge', meta.accountLabel || 'sandbox');
+    text('statusBadge', meta.status || empty);
+    el('statusBadge').className = 'badge' + (meta.status === 'ACTIVE' ? ' pos' : meta.status === 'KILL_SWITCH' ? ' neg' : '');
+    const healthy = Boolean(meta.snapshotOk && !meta.stale && meta.heartbeatCode === 'OK' && meta.apiState === 'HEALTHY');
+    el('liveDot').className = 'dot' + (meta.status === 'KILL_SWITCH' ? ' alert' : (healthy && meta.status === 'ACTIVE' ? ' live' : ''));
+    text('updatedAt', fmtTime(meta.asOf));
+
+    // KPI 1: Account Equity
+    const tradingVal = toNum(account.totalEqUsd);
+    const combinedVal = toNum(spotHoldings?.combinedTotalUsd);
+    const primaryVal = tradingVal ?? combinedVal;
+    const usdtObj = account.currencies?.USDT ?? {};
+    const usdcObj = account.currencies?.USDC ?? {};
+    const usdtQty = toNum(usdtObj.eq);
+    const fundingVal = toNum(spotHoldings?.fundingTotalUsd);
+
+    const hist = Array.isArray(stateData.history) ? stateData.history : (Array.isArray(stateData.chart) ? stateData.chart : []);
+    const eqPoints = hist.filter(p => Number.isFinite(p.totalEqUsd ?? p.combinedEqUsd));
+    const firstVal = eqPoints.length ? (eqPoints[0].totalEqUsd ?? eqPoints[0].combinedEqUsd) : null;
+    const deltaVal = (firstVal != null && primaryVal != null) ? (primaryVal - firstVal) : null;
+    const deltaPct = (deltaVal != null && firstVal > 0) ? (deltaVal / firstVal * 100) : null;
+
+    text('kpiEq', fmtCurrency(primaryVal));
+    text('kpiEqDelta', deltaPct !== null ? fmtSignedPct(deltaPct) : empty);
+    el('kpiEqDelta').className = 'meta-time ' + (deltaPct !== null ? signCls(deltaPct) : '');
+
+    const eqSubParts = [];
+    if (usdtQty !== null) eqSubParts.push(num(usdtQty, 2) + ' USDT');
+    if (toNum(usdcObj.eq) > 0) eqSubParts.push(num(usdcObj.eq, 2) + ' USDC');
+    if (fundingVal !== null && fundingVal > 0) eqSubParts.push('资金 ' + fmtCurrency(fundingVal));
+    text('kpiEqSub', eqSubParts.length ? eqSubParts.join(' · ') : empty);
+
+    // KPI 2: Unit NAV (TWR)
+    const unitNavVal = toNum(nav.unitNav);
+    const derivedTwrPct = toNum(nav.twrPct) ?? (unitNavVal !== null ? (unitNavVal - 1) * 100 : null);
+    text('kpiNav', num(unitNavVal, 4));
+    el('kpiNav').className = 'kpi-val ' + (derivedTwrPct !== null ? signCls(derivedTwrPct) : 'neu');
+    text('kpiTwr', derivedTwrPct !== null ? fmtSignedPct(derivedTwrPct) : empty);
+    el('kpiTwr').className = 'meta-time ' + (derivedTwrPct !== null ? signCls(derivedTwrPct) : '');
+    text('kpiNavSub', '峰值 ' + num(nav.peakUnitNav, 4));
+
+    // KPI 3: Drawdown
+    const ddVal = toNum(nav.ddPct);
+    text('kpiDd', fmtPct(ddVal));
+    el('kpiDd').className = 'kpi-val ' + (ddVal !== null && ddVal >= 12 ? 'neg' : 'neu');
+    text('kpiDdSub', '预警 12%');
+
+    // KPI 4: Open Risk
+    const risk = account.liveRisk ?? {};
+    const openRiskPct = toNum(risk.totalOpenRiskPct);
+    text('kpiRisk', fmtPct(openRiskPct));
+    el('kpiRisk').className = 'kpi-val ' + (openRiskPct !== null && openRiskPct >= 9 ? 'neg' : 'neu');
+    const posArr = Array.isArray(positions) ? positions : [];
+    const sumUnrealized = posArr.length
+      ? posArr.reduce((acc, p) => acc + (toNum(p.uplUsd ?? p.upl) ?? 0), 0)
+      : (Array.isArray(positions) ? 0 : null);
+    const unrealizedVal = toNum(account.uplUsd) ?? sumUnrealized;
+    el('kpiRiskSub').replaceChildren(
+      span('浮盈 '),
+      span(unrealizedVal !== null ? fmtSignedCurrency(unrealizedVal) : empty, signCls(unrealizedVal))
+    );
+
+    // KPI 5: Win Rate
+    const pfVal = toNum(stats?.profitFactor);
+    text('kpiWr', fmtPct(stats?.winRatePct, 1));
+    text('kpiPf', pfVal !== null ? 'PF ' + num(pfVal, 2) : empty);
+    el('kpiPf').className = 'meta-time ' + (pfVal === null ? '' : pfVal >= 1 ? 'pos' : 'neg');
+    text('kpiWrSub', stats ? `${stats.wins ?? 0}胜 ${stats.losses ?? 0}负` : empty);
+
+    // Risk Guardrails & System Key-Values
+    text('modeBadge', [meta.mode, meta.apiState].filter(x => x && x !== 'UNKNOWN').join(' · ') || empty);
+    text('kvOpenRisk', fmtCurrency(risk.totalOpenRiskUsd) + ' (' + fmtPct(openRiskPct) + ')');
+    text('kvBetaRisk', fmtPct(risk.cryptoBetaLongRiskPct ?? 0, 1) + ' / ' + fmtPct(risk.cryptoBetaShortRiskPct ?? 0, 1));
+
+    const availParts = [];
+    if (toNum(usdtObj.avail) !== null) availParts.push(num(usdtObj.avail, 2) + ' USDT');
+    if (toNum(usdcObj.avail) > 0) availParts.push(num(usdcObj.avail, 2) + ' USDC');
+    text('kvAvail', availParts.length ? availParts.join(' · ') : empty);
+
+    const healthObj = account.health;
+    const healthOk = healthObj && typeof healthObj === 'object' ? healthObj.ok : null;
+    el('kvHealth').replaceChildren(
+      healthOk === true
+        ? span('正常', 'pos')
+        : healthOk === false
+          ? span(healthObj.status || '异常', 'neg')
+          : span(typeof healthObj === 'string' ? healthObj : empty)
+    );
+
+    const fgVal = toNum(stateData.intel?.fearGreed?.value);
+    text('kvFg', fgVal !== null ? 'F&G ' + fgVal : empty);
+
+    const hbTime = fmtTime(meta.heartbeatAt ?? heartbeat?.ts);
+    text('kvHb', hbTime !== empty ? hbTime : (meta.heartbeatCode || empty));
+
+    // Active Positions Table
+    const activeSpots = (spotHoldings?.holdings ?? []).filter(
+      h => h.ccy !== 'USDT' && h.ccy !== 'USDC' && (toNum(h.weightSubAccountPct) ?? 0) >= 0.5
+    );
+    const posRows = posArr.map(p => {
+      const isLong = String(p.side || '').toUpperCase() === 'LONG';
+      const uVal = toNum(p.uplUsd ?? p.upl);
+      const uPct = toNum(p.uplRatioPct);
+      const stops = Array.isArray(p.stopOrders) ? p.stopOrders : [];
+      const stopCell = stops.length
+        ? stops.map(o => num(o.triggerPx, 2)).join(', ')
+        : span('缺失', 'neg');
+      const sideNodes = [span(isLong ? 'LONG' : 'SHORT', isLong ? 'tag long' : 'tag short')];
+      if (p.lever) sideNodes.push(span(num(p.lever, 1).replace(/\.0$/, '') + 'x', 'tag'));
+      return [
+        p.instId,
+        sideNodes,
+        cellSpec(num(p.sz, 4), 'num'),
+        cellSpec(num(p.avgPx, 2) + ' / ' + num(p.markPx, 2), 'num'),
+        cellSpec(fmtAmount(p.marginUsd, p.margin, p.ccy) + ' / ' + fmtCurrency(p.notionalUsd), 'num'),
+        cellSpec([
+          span(p.uplUsd != null ? fmtSignedCurrency(p.uplUsd) : fmtSignedNum(p.upl, 2, p.ccy || ''), signCls(uVal)),
+          span(' (' + fmtSignedPct(uPct) + ')', signCls(uPct)),
+        ], 'num'),
+        stopCell,
+        cellSpec(p.liqPx ? num(p.liqPx, 2) : empty, 'num'),
+      ];
+    });
+    for (const h of activeSpots) {
+      posRows.push([
+        h.ccy,
+        [span('SPOT', 'tag')],
+        cellSpec(num(h.bal, 4), 'num'),
+        cellSpec(empty + ' / ' + fmtCurrency(h.usdPx), 'num'),
+        cellSpec(fmtCurrency(h.usdValue), 'num'),
+        cellSpec(fmtPct(h.weightSubAccountPct), 'num'),
+        empty,
+        cellSpec(empty, 'num'),
+      ]);
+    }
+    text('posCountBadge', String(posRows.length));
+    el('posOrderGrid').classList.toggle('pos-expanded', posRows.length > 0);
+    renderTable('posBody', 8, posRows, '无持仓');
+
+    // Open Orders Table
+    const ordArr = [
+      ...(Array.isArray(rawOrders) ? rawOrders : []),
+      ...(Array.isArray(rawAlgos) ? rawAlgos : []),
+    ];
+    const ordRows = ordArr.map(o => {
+      const isBuy = String(o.side || '').toLowerCase() === 'buy';
+      const pxVal = o.px || o.triggerPx || o.slTriggerPx || o.tpTriggerPx;
+      return [
+        o.instId,
+        span(isBuy ? 'BUY' : 'SELL', isBuy ? 'tag long' : 'tag short'),
+        o.ordType ?? 'limit',
+        cellSpec(pxVal ? num(pxVal, 4) : empty, 'num'),
+        cellSpec(o.sz ?? empty, 'num'),
+        o.state ?? 'live',
+      ];
+    });
+    text('ordCountBadge', String(ordRows.length));
+    renderTable('ordBody', 6, ordRows, '无挂单');
+
+    // Optional Shadow Ledger
+    renderShadow(shadow);
+
+    // Closed Trades Table
+    const trades = (Array.isArray(closedList) ? closedList : []).slice()
+      .sort((a, b) => Number(b.closeTs ?? b.uTime ?? 0) - Number(a.closeTs ?? a.uTime ?? 0));
+    text('closedCountHint', Array.isArray(closedList) ? trades.length + ' 笔' : empty);
+    renderTable('closedBody', 6, trades.slice(0, 30).map(t => {
+      const dirRaw = String(t.direction ?? t.side ?? '').toLowerCase();
+      const isLong = dirRaw === 'long' || dirRaw === 'buy';
+      const dirLabel = isLong ? 'LONG' : dirRaw ? 'SHORT' : empty;
+      const pVal = toNum(t.realizedPnlUsd ?? t.realizedPnl ?? t.pnl);
+      const pText = t.realizedPnlUsd != null
+        ? fmtSignedCurrency(t.realizedPnlUsd, 2)
+        : fmtSignedNum(t.realizedPnl ?? t.pnl, 2, '');
+      const rVal = toNum(t.pnlRatioPct ?? (t.pnlRatio != null ? Number(t.pnlRatio) * 100 : null));
+      return [
+        fmtShortTime(t.closeTs ?? t.uTime),
+        t.instId,
+        span(dirLabel, isLong ? 'tag long' : 'tag short'),
+        cellSpec(num(t.openAvgPx, 2) + ' / ' + num(t.closeAvgPx, 2), 'num'),
+        cellSpec(span(pText, signCls(pVal)), 'num'),
+        cellSpec(span(fmtSignedPct(rVal), signCls(rVal)), 'num'),
+      ];
+    }), '无平仓记录');
+
+    // Recent Fills Table
+    const fills = (Array.isArray(fillsList) ? fillsList : []).slice()
+      .sort((a, b) => Number(b.fillTime ?? b.ts ?? 0) - Number(a.fillTime ?? a.ts ?? 0));
+    text('fillsCountHint', Array.isArray(fillsList) ? fills.length + ' 笔' : empty);
+    renderTable('fillsBody', 6, fills.slice(0, 30).map(f => {
+      const isBuy = String(f.side ?? '').toLowerCase() === 'buy';
+      const role = String(f.execType ?? '').toUpperCase();
+      const feeNum = toNum(f.fee);
+      const fVal = toNum(f.fillPnlUsd ?? f.fillPnl);
+      const fText = f.fillPnlUsd != null
+        ? fmtSignedCurrency(f.fillPnlUsd, 2)
+        : fmtSignedNum(f.fillPnl, 2, '');
+      const sideCell = [span(isBuy ? 'BUY' : 'SELL', isBuy ? 'tag long' : 'tag short')];
+      if (role === 'M' || role === 'T') sideCell.push(span(role, 'tag'));
+      return [
+        fmtShortTime(f.fillTime ?? f.ts),
+        f.instId,
+        sideCell,
+        cellSpec(num(f.fillPx, 2), 'num'),
+        cellSpec(f.fillSz, 'num'),
+        cellSpec([
+          span(feeNum !== null ? num(feeNum, 3) : empty, 'muted'),
+          span(' / '),
+          span(fText, signCls(fVal)),
+        ], 'num'),
+      ];
+    }), '无成交记录');
+
+    renderAllCharts();
+  }
+
+  function renderAllCharts() {
+    renderChart();
+    renderDonutChart();
+    renderBarChart();
+    renderChordChart();
+  }
+
+  function renderV9Scan() {
+    const sec = el('v9Section');
+    if (!v9ScanData || !v9ScanData.ok) {
+      sec.hidden = true;
+      return;
+    }
+    sec.hidden = false;
+    const metaParts = [
+      v9ScanData.globalRegime,
+      v9ScanData.sessionUs && ('US ' + v9ScanData.sessionUs),
+      v9ScanData.elapsedUs != null && (v9ScanData.elapsedUs + 'us'),
+    ].filter(Boolean);
+    text('v9Meta', metaParts.join(' · ') || empty);
+
+    const cands = (Array.isArray(v9ScanData.candidates) ? v9ScanData.candidates : []).slice(0, 10);
+    renderTable('v9Body', 7, cands.map(c => {
+      const isLong = String(c.side || '').toLowerCase() === 'long' || String(c.side || '').toLowerCase() === 'buy';
+      return [
+        c.instId,
+        span(isLong ? 'LONG' : 'SHORT', isLong ? 'tag long' : 'tag short'),
+        cellSpec(num(c.readiness, 1), 'num'),
+        cellSpec(fmtSignedNum(c.compositeForecast, 2), 'num'),
+        cellSpec(c.rsRank24 ?? empty, 'num'),
+        c.suggestedProfile || empty,
+        c.actionable ? span('可执行', 'pos') : span(c.vetoCode || '观望', 'muted'),
+      ];
+    }), '无候选');
+  }
+
+  function renderShadow(ledger) {
+    const sec = el('shadowSection');
+    if (!ledger || (!ledger.perpQueue && !ledger.optionQueue)) {
+      sec.hidden = true;
+      return;
+    }
+    sec.hidden = false;
+    const labels = {
+      championMirror: '基准',
+      p1aChallenger: 'P1-1A',
+      constantScaleControl: '恒定对照',
+      v0Baseline: 'V0',
+      v1Challenger: 'P4-V1',
+    };
+    const rows = [];
+    for (const [name, queue, ids] of [
+      ['永续', ledger.perpQueue, ['championMirror', 'p1aChallenger', 'constantScaleControl']],
+      ['期权', ledger.optionQueue, ['v0Baseline', 'v1Challenger']],
+    ]) {
+      if (!queue) continue;
+      const matured = queue.matured === true && queue.status === 'MATURED';
+      const st = matured ? '已到期' : queue.status === 'OBSERVING' ? '观察中' : '未核实';
+      for (const id of ids) {
+        const res = matured ? queue.terminalPerformance?.[id] : null;
+        const valStr = res?.equityUsd != null ? fmtCurrency(res.equityUsd)
+          : res?.unitNav != null ? num(res.unitNav, 4) : empty;
+        rows.push([
+          name,
+          labels[id] || id,
+          cellSpec(queue.dailySampleCount ?? empty, 'num'),
+          cellSpec(queue.closedTradesByArm?.[id] ?? empty, 'num'),
+          fmtShortTime(queue.endExclusiveIso),
+          st,
+          cellSpec(matured ? valStr + ' / ' + fmtCurrency(res?.netPnlUsd) : '封存', 'num'),
+        ]);
+      }
+    }
+    text('shadowMeta', ledger.effectiveStartIso ? fmtShortTime(ledger.effectiveStartIso) : '');
+    renderTable('shadowBody', 7, rows, '无记录');
+  }
+
+  function downsampleMinMax(points, key, maxPts = 500) {
+    if (points.length <= maxPts) return points;
+    const buckets = Math.floor(maxPts / 2);
+    const step = points.length / buckets;
+    const out = [points[0]];
+    for (let i = 0; i < buckets; i++) {
+      const start = Math.floor(i * step);
+      const end = Math.min(points.length, Math.floor((i + 1) * step));
+      if (start >= end) continue;
+      let minP = points[start], maxP = points[start];
+      for (let j = start + 1; j < end; j++) {
+        if (points[j][key] < minP[key]) minP = points[j];
+        if (points[j][key] > maxP[key]) maxP = points[j];
+      }
+      if (minP.ts <= maxP.ts) {
+        if (minP !== out.at(-1)) out.push(minP);
+        if (maxP !== minP) out.push(maxP);
+      } else {
+        if (maxP !== out.at(-1)) out.push(maxP);
+        if (minP !== maxP) out.push(minP);
+      }
+    }
+    if (points.at(-1) !== out.at(-1)) out.push(points.at(-1));
+    return out;
+  }
+
+  function chartPalette() {
+    const theme = currentTheme();
+    const isDark = theme === 'dark';
+    const isPaper = theme === 'paper';
+    const styles = getComputedStyle(document.documentElement);
+    const pick = (k, fallback) => styles.getPropertyValue(k).trim() || fallback;
+    return {
+      isDark,
+      isPaper,
+      bg: pick('--bg', isDark ? '#101413' : isPaper ? '#F8F6F1' : '#F7F9FB'),
+      panelBg: pick('--panel-bg', isDark ? '#171D1B' : '#FFFFFF'),
+      surface: pick('--surface', isDark ? '#1D2522' : isPaper ? '#F3EFE6' : '#F1F4F8'),
+      border: pick('--border', isDark ? '#27322E' : isPaper ? '#E6E0D4' : '#E3E8EF'),
+      text: pick('--text', isDark ? '#EDE8DD' : isPaper ? '#1A1D1A' : '#182230'),
+      line: pick('--chart-line', isDark ? '#52B788' : isPaper ? '#1B4332' : '#26466D'),
+      areaOp: isDark ? '0.13' : '0.10',
+      grid: pick('--chart-grid', isDark ? '#202A26' : isPaper ? '#ECE7DC' : '#EDF1F6'),
+      axis: pick('--chart-axis', isDark ? '#88928B' : isPaper ? '#5F645D' : '#667085'),
+      base: pick('--chart-base', isDark ? '#384842' : isPaper ? '#CFC5B4' : '#CBD5E1'),
+      leader: pick('--chart-leader', isDark ? '#2F3D37' : isPaper ? '#D9D1C2' : '#D5DCE7'),
+      pos: pick('--pos', isDark ? '#52B788' : isPaper ? '#1E6B4B' : '#1B7350'),
+      neg: pick('--neg', isDark ? '#EE7E7F' : isPaper ? '#A62C2B' : '#B4363F'),
+      posAlt: isDark ? '#6EC4A7' : isPaper ? '#326A58' : '#2D767F',
+      negAlt: isDark ? '#DF986C' : isPaper ? '#B86336' : '#C26648',
+      series: isDark
+        ? ['#52B788', '#D4B06A', '#7BA4CE', '#6EC4A7', '#DFB664', '#E58A8B', '#9BA59E']
+        : isPaper
+          ? ['#1B4332', '#A98245', '#326A58', '#46647E', '#865715', '#8E3E39', '#7D766B']
+          : ['#26466D', '#2D767F', '#5C6799', '#A67B3B', '#2E765B', '#A84A55', '#768396'],
+    };
+  }
+
+  function svgEl(parent, type, attrs, content) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', type);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    if (content != null) node.textContent = content;
+    parent.append(node);
+    return node;
+  }
+
+  function baseSymbol(instId) {
+    const raw = String(instId || '').trim();
+    if (!raw) return 'UNKNOWN';
+    return raw.replace(/-(?:USDT|USDC|USD)-SWAP$/i, '').split('-')[0] || raw;
+  }
+
+  function classifySector(sym) {
+    const s = String(sym || '').toUpperCase();
+    if (['BTC', 'ETH', 'SOL', 'DOGE', 'ENA', 'HYPE', 'ZEC', 'NIGHT', 'SSV', 'TAO', 'XRP', 'BNB', 'ADA', 'AVAX', 'LINK', 'SUI'].includes(s)) return '加密';
+    if (['NVDA', 'AMD', 'AVGO', 'MU', 'MRVL', 'TSM', 'INTC', 'ARM', 'QCOM', 'ANTHROPIC', 'SMCI'].includes(s)) return 'AI芯片';
+    if (['MSFT', 'META', 'TSLA', 'AAPL', 'ORCL', 'GOOGL', 'AMZN', 'NFLX', 'MSTR', 'COIN', 'PLTR'].includes(s)) return '科技股';
+    if (['XAU', 'XAG'].includes(s)) return '贵金属';
+    if (['QQQ', 'SPY', 'IWM', 'DIA', 'TQQQ', 'SQQQ', 'SOXL', 'SOXS'].includes(s)) return '指数';
+    return '其他';
+  }
+
+  function normalizedClosedTrades() {
+    const raw = stateData?.closedTrades ?? stateData?.trades ?? [];
+    if (!Array.isArray(raw)) return [];
+    const out = [];
+    for (const t of raw) {
+      const sym = baseSymbol(t.instId);
+      const netVal = toNum(t.realizedPnlUsd ?? t.realizedPnl ?? t.pnl) ?? 0;
+      const ts = toNum(t.closeTs ?? t.uTime ?? t.cTime) ?? 0;
+      const dirRaw = String(t.direction ?? t.side ?? '').toLowerCase();
+      const isLong = dirRaw === 'long' || dirRaw === 'buy';
+      out.push({ sym, instId: t.instId, netVal, absVal: Math.abs(netVal), ts, isLong });
+    }
+    return out;
+  }
+
+  function describeAnnularArc(rIn, rOut, a0, a1) {
+    const spanAngle = Math.max(0.001, a1 - a0);
+    if (spanAngle >= Math.PI * 2 - 0.002) {
+      return [
+        `M 0 ${-rOut}`,
+        `A ${rOut} ${rOut} 0 1 1 0 ${rOut}`,
+        `A ${rOut} ${rOut} 0 1 1 0 ${-rOut}`,
+        `M 0 ${-rIn}`,
+        `A ${rIn} ${rIn} 0 1 0 0 ${rIn}`,
+        `A ${rIn} ${rIn} 0 1 0 0 ${-rIn}`,
+        'Z',
+      ].join(' ');
+    }
+    const large = spanAngle > Math.PI ? 1 : 0;
+    const x0o = (rOut * Math.cos(a0)).toFixed(2), y0o = (rOut * Math.sin(a0)).toFixed(2);
+    const x1o = (rOut * Math.cos(a1)).toFixed(2), y1o = (rOut * Math.sin(a1)).toFixed(2);
+    const x1i = (rIn * Math.cos(a1)).toFixed(2), y1i = (rIn * Math.sin(a1)).toFixed(2);
+    const x0i = (rIn * Math.cos(a0)).toFixed(2), y0i = (rIn * Math.sin(a0)).toFixed(2);
+    return `M ${x0o} ${y0o} A ${rOut} ${rOut} 0 ${large} 1 ${x1o} ${y1o} L ${x1i} ${y1i} A ${rIn} ${rIn} 0 ${large} 0 ${x0i} ${y0i} Z`;
+  }
+
+  function renderDonutChart() {
+    const svg = el('donutSvg');
+    const legend = el('donutLegend');
+    svg.replaceChildren();
+    legend.replaceChildren();
+    if (!stateData) return;
+
+    const palette = chartPalette();
+    const trades = normalizedClosedTrades();
+    let slices = [];
+    let defaultTop = '';
+    let defaultMid = empty;
+    let defaultBot = '';
+    let defaultBotColor = palette.axis;
+
+    if (donutMode === 'trades' && trades.length) {
+      const bySym = new Map();
+      let totalWins = 0;
+      for (const t of trades) {
+        if (t.netVal > 0) totalWins++;
+        const cur = bySym.get(t.sym) ?? { label: t.sym, count: 0, wins: 0, netVal: 0 };
+        cur.count += 1;
+        if (t.netVal > 0) cur.wins += 1;
+        cur.netVal += t.netVal;
+        bySym.set(t.sym, cur);
+      }
+      const sorted = [...bySym.values()].sort((a, b) => b.count - a.count || Math.abs(b.netVal) - Math.abs(a.netVal));
+      const head = sorted.slice(0, 6);
+      const tail = sorted.slice(6);
+      if (tail.length) {
+        const rest = tail.reduce((acc, x) => ({
+          label: '其他',
+          count: acc.count + x.count,
+          wins: acc.wins + x.wins,
+          netVal: acc.netVal + x.netVal,
+        }), { label: '其他', count: 0, wins: 0, netVal: 0 });
+        head.push(rest);
+      }
+      const totalCnt = trades.length;
+      slices = head.map((item, idx) => {
+        const share = (item.count / totalCnt) * 100;
+        return {
+          label: item.label,
+          weight: item.count,
+          sharePct: share,
+          color: palette.series[idx % palette.series.length],
+          rightText: `${item.count}笔 · ${share.toFixed(1)}%`,
+          centerTop: item.label,
+          centerMid: share.toFixed(1) + '%',
+          centerBot: `${item.count}笔 ${fmtSignedCurrency(item.netVal)}`,
+          botColor: item.netVal > 0 ? palette.pos : item.netVal < 0 ? palette.neg : palette.axis,
+        };
+      });
+      const wrPct = (totalWins / totalCnt) * 100;
+      defaultTop = '总笔数';
+      defaultMid = String(totalCnt);
+      defaultBot = '胜率 ' + wrPct.toFixed(1) + '%';
+      defaultBotColor = wrPct >= 50 ? palette.pos : palette.axis;
+    } else {
+      const account = stateData.account ?? {};
+      const spot = stateData.spotHoldings ?? {};
+      const usdtObj = account.currencies?.USDT ?? {};
+      const usdcObj = account.currencies?.USDC ?? {};
+      const posArr = Array.isArray(stateData.positions) ? stateData.positions : [];
+
+      const usedVal = posArr.reduce((acc, p) => acc + Math.max(0, toNum(p.marginUsd ?? p.margin) ?? 0), 0);
+      const availUsdtVal = Math.max(0, toNum(usdtObj.spendableUsd ?? usdtObj.avail) ?? 0);
+      const availUsdcVal = Math.max(0, toNum(usdcObj.spendableUsd ?? usdcObj.avail) ?? 0);
+      const fundVal = Math.max(0, toNum(spot.fundingTotalUsd) ?? 0);
+
+      const rawBuckets = [
+        { label: '可用USDT', val: availUsdtVal },
+        { label: '占用保证金', val: usedVal },
+        { label: '资金账户', val: fundVal },
+        { label: '可用USDC', val: availUsdcVal },
+      ].filter(b => b.val > 0.005);
+
+      const sumCap = rawBuckets.reduce((s, b) => s + b.val, 0);
+      slices = rawBuckets.map((b, idx) => {
+        const share = sumCap > 0 ? (b.val / sumCap) * 100 : 0;
+        return {
+          label: b.label,
+          weight: b.val,
+          sharePct: share,
+          color: palette.series[idx % palette.series.length],
+          rightText: `${fmtCurrency(b.val)}`,
+          centerTop: b.label,
+          centerMid: share.toFixed(1) + '%',
+          centerBot: fmtCurrency(b.val),
+          botColor: palette.axis,
+        };
+      });
+      defaultTop = '总资产';
+      defaultMid = fmtCurrency(sumCap || toNum(account.totalEqUsd));
+      defaultBot = slices.length + ' 项构成';
+      defaultBotColor = palette.axis;
+    }
+
+    if (!slices.length) {
+      svgEl(svg, 'text', { x: 0, y: 4, fill: palette.axis, 'text-anchor': 'middle', 'font-size': 12 }, '无数据');
+      return;
+    }
+
+    const totalWeight = slices.reduce((s, x) => s + x.weight, 0) || 1;
+    let cursor = -Math.PI / 2;
+    const pathNodes = [];
+    const rowNodes = [];
+
+    for (let i = 0; i < slices.length; i++) {
+      const s = slices[i];
+      const angleSpan = (s.weight / totalWeight) * Math.PI * 2;
+      const a0 = cursor;
+      const a1 = cursor + angleSpan;
+      cursor = a1;
+
+      const path = svgEl(svg, 'path', {
+        d: describeAnnularArc(50, 76, a0, a1),
+        fill: s.color,
+        stroke: palette.panelBg,
+        'stroke-width': slices.length > 1 ? 1.8 : 0,
+        'fill-rule': 'evenodd',
+        class: 'donut-slice',
+      });
+      pathNodes.push(path);
+
+      const row = document.createElement('div');
+      row.className = 'legend-row';
+      const left = document.createElement('span');
+      left.className = 'legend-left';
+      const dot = document.createElement('span');
+      dot.className = 'legend-dot';
+      dot.style.background = s.color;
+      const nm = document.createElement('span');
+      nm.className = 'legend-name';
+      nm.textContent = s.label;
+      left.append(dot, nm);
+      const valSpan = document.createElement('span');
+      valSpan.className = 'legend-val';
+      valSpan.textContent = s.rightText;
+      row.append(left, valSpan);
+      legend.append(row);
+      rowNodes.push(row);
+    }
+
+    const tTop = svgEl(svg, 'text', {
+      x: 0, y: -15, 'text-anchor': 'middle', fill: palette.axis, 'font-size': 10.5,
+    }, defaultTop);
+    const tMid = svgEl(svg, 'text', {
+      x: 0, y: 5, 'text-anchor': 'middle', fill: palette.text,
+      'font-size': 16.5, 'font-weight': 600, 'font-family': 'var(--mono)',
+    }, defaultMid);
+    const tBot = svgEl(svg, 'text', {
+      x: 0, y: 22, 'text-anchor': 'middle', fill: defaultBotColor,
+      'font-size': 10.5, 'font-family': 'var(--mono)',
+    }, defaultBot);
+
+    function setActiveSlice(idx) {
+      for (let j = 0; j < slices.length; j++) {
+        const active = idx === j;
+        const dim = idx !== -1 && idx !== j;
+        pathNodes[j].classList.toggle('is-active', active);
+        pathNodes[j].classList.toggle('is-dim', dim);
+        rowNodes[j].classList.toggle('is-active', active);
+        rowNodes[j].classList.toggle('is-dim', dim);
+      }
+      if (idx === -1) {
+        tTop.textContent = defaultTop;
+        tMid.textContent = defaultMid;
+        tBot.textContent = defaultBot;
+        tBot.setAttribute('fill', defaultBotColor);
+      } else {
+        const s = slices[idx];
+        tTop.textContent = s.centerTop;
+        tMid.textContent = s.centerMid;
+        tBot.textContent = s.centerBot;
+        tBot.setAttribute('fill', s.botColor);
+      }
+    }
+
+    slices.forEach((_, idx) => {
+      pathNodes[idx].onmouseenter = () => setActiveSlice(idx);
+      pathNodes[idx].onmouseleave = () => setActiveSlice(-1);
+      rowNodes[idx].onmouseenter = () => setActiveSlice(idx);
+      rowNodes[idx].onmouseleave = () => setActiveSlice(-1);
+    });
+  }
+
+  function renderBarChart() {
+    const svg = el('barSvg');
+    const tooltip = el('barTooltip');
+    svg.replaceChildren();
+    tooltip.style.display = 'none';
+    if (!stateData) return;
+
+    const palette = chartPalette();
+    const trades = normalizedClosedTrades();
+    const W = Math.max(280, Math.round(svg.clientWidth || 370));
+    const H = 232;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+    if (!trades.length) {
+      text('barReadout', '');
+      svgEl(svg, 'text', { x: Math.round(W / 2), y: 116, fill: palette.axis, 'text-anchor': 'middle', 'font-size': 12 }, '无平仓数据');
+      return;
+    }
+
+    const totalNetVal = trades.reduce((s, t) => s + t.netVal, 0);
+    const defaultReadout = '净盈 ' + fmtSignedCurrency(totalNetVal);
+    el('barReadout').textContent = defaultReadout;
+    el('barReadout').className = 'meta-time ' + signCls(totalNetVal);
+
+    function showTip(ev, titleStr, itemNet, count, wins) {
+      const wr = count > 0 ? Math.round((wins / count) * 100) : 0;
+      el('barReadout').textContent = `${titleStr} ${fmtSignedCurrency(itemNet)}`;
+      el('barReadout').className = 'meta-time ' + signCls(itemNet);
+      tooltip.replaceChildren(
+        span(`${titleStr} · ${count}笔 · 胜率 ${wr}%`, 'tt-time'),
+        document.createElement('br'),
+        span(fmtSignedCurrency(itemNet), 'tt-val ' + signCls(itemNet))
+      );
+      tooltip.style.display = 'block';
+      const rect = svg.getBoundingClientRect();
+      tooltip.style.left = Math.max(6, Math.min(rect.width - tooltip.offsetWidth - 6, ev.clientX - rect.left + 10)) + 'px';
+      tooltip.style.top = Math.max(6, Math.min(H - 52, ev.clientY - rect.top - 36)) + 'px';
+    }
+
+    function hideTip(rects) {
+      tooltip.style.display = 'none';
+      el('barReadout').textContent = defaultReadout;
+      el('barReadout').className = 'meta-time ' + signCls(totalNetVal);
+      rects.forEach(r => r.classList.remove('is-dim'));
+    }
+
+    if (barMode === 'symbol') {
+      const bySym = new Map();
+      for (const t of trades) {
+        const cur = bySym.get(t.sym) ?? { key: t.sym, netVal: 0, count: 0, wins: 0 };
+        cur.netVal += t.netVal;
+        cur.count += 1;
+        if (t.netVal > 0) cur.wins += 1;
+        bySym.set(t.sym, cur);
+      }
+      const top = [...bySym.values()]
+        .sort((a, b) => Math.abs(b.netVal) - Math.abs(a.netVal))
+        .slice(0, 10)
+        .sort((a, b) => b.netVal - a.netVal);
+
+      const maxPos = Math.max(0.01, ...top.map(d => Math.max(0, d.netVal)));
+      const maxNeg = Math.max(0.01, ...top.map(d => Math.max(0, -d.netVal)));
+      const hasPos = top.some(d => d.netVal > 0);
+      const hasNeg = top.some(d => d.netVal < 0);
+
+      const xMinBar = 52 + (hasNeg ? 48 : 4);
+      const xMaxBar = (W - 8) - (hasPos ? 48 : 4);
+      const spanW = Math.max(80, xMaxBar - xMinBar);
+      const negShare = hasNeg && hasPos ? maxNeg / (maxPos + maxNeg) : (hasNeg ? 1 : 0);
+      const xZero = xMinBar + spanW * negShare;
+      const scale = spanW / ((hasPos ? maxPos : 0) + (hasNeg ? maxNeg : 0) || 1);
+
+      const rowStep = (H - 14) / Math.max(1, top.length);
+      const barH = Math.min(13, Math.max(8, rowStep - 6));
+
+      svgEl(svg, 'line', {
+        x1: xZero.toFixed(1), x2: xZero.toFixed(1), y1: 6, y2: H - 6,
+        stroke: palette.base, 'stroke-width': 1, 'stroke-dasharray': '2,2',
+      });
+
+      const rects = [];
+      top.forEach((d, idx) => {
+        const cy = 8 + idx * rowStep + rowStep / 2;
+        const shortSym = d.key.length > 6 ? d.key.slice(0, 6) : d.key;
+        svgEl(svg, 'text', {
+          x: 46, y: (cy + 3.5).toFixed(1), 'text-anchor': 'end',
+          fill: palette.axis, 'font-size': 10.5, 'font-family': 'var(--mono)',
+        }, shortSym);
+
+        const len = Math.max(1.5, Math.abs(d.netVal) * scale);
+        const bx = d.netVal >= 0 ? xZero : xZero - len;
+        const color = d.netVal >= 0 ? palette.pos : palette.neg;
+
+        const rect = svgEl(svg, 'rect', {
+          x: bx.toFixed(1),
+          y: (cy - barH / 2).toFixed(1),
+          width: len.toFixed(1),
+          height: barH.toFixed(1),
+          rx: 2,
+          fill: color,
+          class: 'bar-rect',
+        });
+        rects.push(rect);
+
+        const lblX = d.netVal >= 0 ? (xZero + len + 4) : (xZero - len - 4);
+        svgEl(svg, 'text', {
+          x: lblX.toFixed(1),
+          y: (cy + 3.5).toFixed(1),
+          'text-anchor': d.netVal >= 0 ? 'start' : 'end',
+          fill: color,
+          'font-size': 10,
+          'font-family': 'var(--mono)',
+        }, fmtSignedCurrency(d.netVal));
+
+        rect.onmousemove = ev => {
+          rects.forEach((r, j) => r.classList.toggle('is-dim', j !== idx));
+          showTip(ev, d.key, d.netVal, d.count, d.wins);
+        };
+        rect.onmouseleave = () => hideTip(rects);
+      });
+    } else {
+      const byDay = new Map();
+      for (const t of trades) {
+        if (!t.ts) continue;
+        const dt = new Date(t.ts);
+        if (Number.isNaN(dt.getTime())) continue;
+        const pad = n => String(n).padStart(2, '0');
+        const key = `${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
+        const cur = byDay.get(key) ?? { key, netVal: 0, count: 0, wins: 0 };
+        cur.netVal += t.netVal;
+        cur.count += 1;
+        if (t.netVal > 0) cur.wins += 1;
+        byDay.set(key, cur);
+      }
+      const days = [...byDay.values()].sort((a, b) => a.key.localeCompare(b.key)).slice(-20);
+      if (!days.length) return;
+
+      const maxPos = Math.max(1, ...days.map(d => Math.max(0, d.netVal)));
+      const maxNeg = Math.max(1, ...days.map(d => Math.max(0, -d.netVal)));
+      const topY = 14, botY = 202;
+      const plotH = botY - topY;
+      const yZero = topY + (maxPos / (maxPos + maxNeg)) * plotH;
+      const scaleY = plotH / (maxPos + maxNeg);
+      const leftX = 46, rightX = W - 8;
+      const plotW = Math.max(100, rightX - leftX);
+
+      for (const [val, yPos] of [[maxPos, topY], [0, yZero], [-maxNeg, botY]]) {
+        svgEl(svg, 'line', {
+          x1: leftX, x2: rightX, y1: yPos.toFixed(1), y2: yPos.toFixed(1),
+          stroke: val === 0 ? palette.base : palette.grid,
+          'stroke-width': 1,
+          ...(val === 0 ? { 'stroke-dasharray': '3,2' } : {}),
+        });
+        svgEl(svg, 'text', {
+          x: leftX - 6, y: (yPos + 3.5).toFixed(1), 'text-anchor': 'end',
+          fill: palette.axis, 'font-size': 10, 'font-family': 'var(--mono)',
+        }, (val > 0 ? '+' : val < 0 ? '-' : '') + '$' + Math.round(Math.abs(val)));
+      }
+
+      const stepX = plotW / days.length;
+      const barW = Math.max(4, Math.min(16, stepX * 0.66));
+      const rects = [];
+
+      days.forEach((d, idx) => {
+        const cx = leftX + idx * stepX + stepX / 2;
+        const h = Math.max(1.5, Math.abs(d.netVal) * scaleY);
+        const by = d.netVal >= 0 ? yZero - h : yZero;
+        const color = d.netVal >= 0 ? palette.pos : palette.neg;
+
+        const rect = svgEl(svg, 'rect', {
+          x: (cx - barW / 2).toFixed(1),
+          y: by.toFixed(1),
+          width: barW.toFixed(1),
+          height: h.toFixed(1),
+          rx: 1.5,
+          fill: color,
+          class: 'bar-rect',
+        });
+        rects.push(rect);
+
+        rect.onmousemove = ev => {
+          rects.forEach((r, j) => r.classList.toggle('is-dim', j !== idx));
+          showTip(ev, d.key, d.netVal, d.count, d.wins);
+        };
+        rect.onmouseleave = () => hideTip(rects);
+      });
+
+      const tickCount = Math.min(5, days.length);
+      for (let k = 0; k < tickCount; k++) {
+        const idx = tickCount === 1 ? 0 : Math.round((k * (days.length - 1)) / (tickCount - 1));
+        const cx = leftX + idx * stepX + stepX / 2;
+        const anchor = k === 0 ? 'start' : k === tickCount - 1 ? 'end' : 'middle';
+        const tx = k === 0 ? leftX : k === tickCount - 1 ? rightX : cx;
+        svgEl(svg, 'text', {
+          x: tx.toFixed(1), y: 221, 'text-anchor': anchor,
+          fill: palette.axis, 'font-size': 10, 'font-family': 'var(--mono)',
+        }, days[idx].key);
+      }
+    }
+  }
+
+  const MAX_FLOW_POP_ROWS = 80;
+  let flowIndexStateRef = null;
+  let flowIndexData = null;
+  let flowPinnedKey = null;
+  let flowAnchorPoint = null;
+  let flowRenderedSig = '';
+  let flowResetVisualFn = null;
+  const fpopRowPool = [];
+
+  function fmtSmartPx(v) {
+    const n = toNum(v);
+    if (n === null) return empty;
+    const abs = Math.abs(n);
+    const digits = abs >= 1000 ? 1 : abs >= 1 ? 2 : 4;
+    return n.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  }
+
+  function getFlowIndex() {
+    if (flowIndexStateRef === stateData && flowIndexData) return flowIndexData;
+    const outcomeLabels = { LW: '多·盈', SW: '空·盈', LL: '多·亏', SL: '空·亏' };
+    const buckets = new Map();
+    const records = [];
+
+    function pushBucket(key, title, item) {
+      let b = buckets.get(key);
+      if (!b) {
+        b = { key, title, count: 0, wins: 0, netVal: 0, items: [], sig: '' };
+        buckets.set(key, b);
+      }
+      b.count += 1;
+      if (item.netVal >= 0) b.wins += 1;
+      b.netVal += item.netVal;
+      b.items.push(item);
+    }
+
+    const livePos = Array.isArray(stateData?.positions) ? stateData.positions : [];
+    for (const p of livePos) {
+      const sym = baseSymbol(p.instId);
+      const netVal = toNum(p.uplUsd ?? p.upl) ?? 0;
+      const isLong = String(p.side || '').toUpperCase() === 'LONG';
+      const rVal = toNum(p.uplRatioPct);
+      const sec = classifySector(sym);
+      const outId = isLong ? (netVal >= 0 ? 'LW' : 'LL') : (netVal >= 0 ? 'SW' : 'SL');
+      const rec = {
+        sym,
+        sec,
+        outId,
+        isLong,
+        isLive: true,
+        ts: Number.MAX_SAFE_INTEGER,
+        netVal,
+        absVal: Math.max(0.5, Math.abs(netVal)),
+        pxText: `${fmtSmartPx(p.avgPx)} → ${fmtSmartPx(p.markPx)}`,
+        timeText: '持仓中',
+        pnlText: fmtSignedCurrency(netVal, 2) + (rVal !== null ? ` (${fmtSignedPct(rVal, 1)})` : ''),
+        cls: signCls(netVal),
+      };
+      records.push(rec);
+    }
+
+    const rawClosed = Array.isArray(stateData?.closedTrades ?? stateData?.trades)
+      ? (stateData.closedTrades ?? stateData.trades)
+      : [];
+    const sortedClosed = [];
+    for (const t of rawClosed) {
+      const sym = baseSymbol(t.instId);
+      const netVal = toNum(t.realizedPnlUsd ?? t.realizedPnl ?? t.pnl) ?? 0;
+      const ts = toNum(t.closeTs ?? t.uTime ?? t.cTime) ?? 0;
+      const dirRaw = String(t.direction ?? t.side ?? '').toLowerCase();
+      const isLong = dirRaw === 'long' || dirRaw === 'buy';
+      const rVal = toNum(t.pnlRatioPct ?? (t.pnlRatio != null ? Number(t.pnlRatio) * 100 : null));
+      const sec = classifySector(sym);
+      const outId = isLong ? (netVal >= 0 ? 'LW' : 'LL') : (netVal >= 0 ? 'SW' : 'SL');
+      sortedClosed.push({
+        sym,
+        sec,
+        outId,
+        isLong,
+        isLive: false,
+        ts,
+        netVal,
+        absVal: Math.abs(netVal),
+        pxText: `${fmtSmartPx(t.openAvgPx)} → ${fmtSmartPx(t.closeAvgPx)}`,
+        timeText: fmtShortTime(ts),
+        pnlText: fmtSignedCurrency(netVal, 2) + (rVal !== null ? ` (${fmtSignedPct(rVal, 1)})` : ''),
+        cls: signCls(netVal),
+      });
+    }
+    sortedClosed.sort((a, b) => b.ts - a.ts);
+    for (const rec of sortedClosed) records.push(rec);
+
+    for (const rec of records) {
+      const outTitle = outcomeLabels[rec.outId] || rec.outId;
+      pushBucket('S:' + rec.sec, rec.sec, rec);
+      pushBucket('O:' + rec.outId, outTitle, rec);
+      pushBucket('R:' + rec.sec + '|' + rec.outId, `${rec.sec} → ${outTitle}`, rec);
+    }
+
+    for (const b of buckets.values()) {
+      const topTs = b.items[0]?.ts ?? 0;
+      b.sig = `${b.key}:${b.count}:${topTs}:${b.netVal.toFixed(2)}`;
+    }
+
+    flowIndexStateRef = stateData;
+    flowIndexData = { records, buckets };
+    return flowIndexData;
+  }
+
+  function ensureFlowPool(needed) {
+    while (fpopRowPool.length < needed) {
+      const root = document.createElement('div');
+      root.className = 'fpop-row';
+      const r1 = document.createElement('div');
+      r1.className = 'fpop-r1';
+      const symWrap = document.createElement('span');
+      symWrap.className = 'fpop-sym-wrap';
+      const tag = document.createElement('span');
+      const sym = document.createElement('span');
+      sym.className = 'fpop-sym';
+      symWrap.append(tag, sym);
+      const pnl = document.createElement('span');
+      r1.append(symWrap, pnl);
+
+      const r2 = document.createElement('div');
+      r2.className = 'fpop-r2';
+      const px = document.createElement('span');
+      px.className = 'fpop-sub';
+      const tm = document.createElement('span');
+      tm.className = 'fpop-sub';
+      r2.append(px, tm);
+
+      root.append(r1, r2);
+      fpopRowPool.push({ root, tag, sym, pnl, px, tm });
+    }
+  }
+
+  function positionFlowPopover(anchor) {
+    const panel = el('flowPanel');
+    const pop = el('flowPopover');
+    if (!panel || !pop) return;
+    const pRect = panel.getBoundingClientRect();
+    const popW = 316;
+    const popH = pop.offsetHeight || 262;
+    const relX = anchor ? anchor.relX : 60;
+    const relY = anchor ? anchor.relY : 44;
+
+    let tx;
+    if (pRect.left >= popW + 20) {
+      // Dock 10px to the left of flowPanel so 100% of the Sankey diagram stays unobstructed
+      tx = -popW - 10;
+    } else {
+      tx = relX < pRect.width * 0.5 ? relX + 16 : relX - popW - 16;
+    }
+    const minTx = 10 - pRect.left;
+    const maxTx = window.innerWidth - popW - 10 - pRect.left;
+    tx = Math.max(minTx, Math.min(maxTx, tx));
+
+    let ty = relY - 24;
+    const minTy = Math.max(6 - pRect.top, -16);
+    const maxTy = window.innerHeight - popH - 12 - pRect.top;
+    if (maxTy >= minTy) ty = Math.max(minTy, Math.min(maxTy, ty));
+
+    pop.style.transform = `translate3d(${Math.round(tx)}px, ${Math.round(ty)}px, 0)`;
+  }
+
+  function openFlowPopover(key, swatchColor, ev, preserveScroll = false) {
+    const idxData = getFlowIndex();
+    const bucket = idxData.buckets.get(key);
+    const pop = el('flowPopover');
+    if (!bucket || !pop) {
+      closeFlowPopover();
+      return;
+    }
+
+    const panel = el('flowPanel');
+    if (ev && panel) {
+      const pRect = panel.getBoundingClientRect();
+      flowAnchorPoint = {
+        relX: ev.clientX - pRect.left,
+        relY: ev.clientY - pRect.top,
+      };
+    }
+
+    el('fpopDot').style.background = swatchColor || 'var(--chart-line)';
+    el('fpopTitle').textContent = bucket.title;
+    const wrPct = bucket.count > 0 ? Math.round((bucket.wins / bucket.count) * 100) : 0;
+    const shownCount = Math.min(MAX_FLOW_POP_ROWS, bucket.items.length);
+    el('fpopMeta').textContent = bucket.count > shownCount
+      ? `近${shownCount}/${bucket.count}笔 · ${wrPct}%胜`
+      : `${bucket.count}笔 · ${wrPct}%胜`;
+    const netEl = el('fpopNet');
+    netEl.textContent = fmtSignedCurrency(bucket.netVal, 2);
+    netEl.className = 'fpop-net ' + signCls(bucket.netVal);
+
+    const listEl = el('fpopList');
+    if (flowRenderedSig !== bucket.sig) {
+      ensureFlowPool(shownCount);
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < shownCount; i++) {
+        const item = bucket.items[i];
+        const slot = fpopRowPool[i];
+        slot.tag.className = item.isLong ? 'tag long' : 'tag short';
+        slot.tag.textContent = item.isLong ? '多' : '空';
+        slot.sym.textContent = item.sym;
+        slot.pnl.className = 'fpop-pnl ' + item.cls;
+        slot.pnl.textContent = item.pnlText;
+        slot.px.textContent = item.pxText;
+        slot.tm.textContent = item.timeText;
+        frag.appendChild(slot.root);
+      }
+      const prevScroll = preserveScroll ? listEl.scrollTop : 0;
+      listEl.replaceChildren(frag);
+      listEl.scrollTop = prevScroll;
+      flowRenderedSig = bucket.sig;
+    } else if (!preserveScroll) {
+      listEl.scrollTop = 0;
+    }
+
+    pop.classList.add('is-open');
+    positionFlowPopover(flowAnchorPoint);
+  }
+
+  function closeFlowPopover(ev) {
+    if (ev) ev.stopPropagation();
+    flowPinnedKey = null;
+    const pop = el('flowPopover');
+    if (pop) pop.classList.remove('is-open');
+    if (typeof flowResetVisualFn === 'function') flowResetVisualFn();
+  }
+
+  document.addEventListener('click', ev => {
+    if (!flowPinnedKey) return;
+    const pop = el('flowPopover');
+    if (pop && pop.contains(ev.target)) return;
+    closeFlowPopover();
+  });
+
+  document.addEventListener('keydown', ev => {
+    if (ev.key === 'Escape' && flowPinnedKey) closeFlowPopover();
+  });
+
+  function renderChordChart() {
+    const svg = el('chordSvg');
+    const tooltip = el('chordTooltip');
+    svg.replaceChildren();
+    tooltip.style.display = 'none';
+    flowResetVisualFn = null;
+    if (!stateData) return;
+
+    const palette = chartPalette();
+    const { records, buckets } = getFlowIndex();
+    const W = Math.max(300, Math.round(svg.clientWidth || 380));
+    const H = 232;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+    if (!records.length) {
+      if (flowPinnedKey) closeFlowPopover();
+      svgEl(svg, 'text', { x: Math.round(W / 2), y: 116, fill: palette.axis, 'text-anchor': 'middle', 'font-size': 12 }, '无流转数据');
+      return;
+    }
+
+    const sectorOrder = ['加密', '科技股', 'AI芯片', '贵金属', '指数', '其他'];
+    const outcomeDefs = [
+      { id: 'LW', label: '多·盈', color: palette.pos },
+      { id: 'SW', label: '空·盈', color: palette.posAlt },
+      { id: 'LL', label: '多·亏', color: palette.neg },
+      { id: 'SL', label: '空·亏', color: palette.negAlt },
+    ];
+
+    const flowMap = new Map();
+    const secTotals = new Map();
+    const outTotals = new Map();
+
+    for (const r of records) {
+      const sec = r.sec;
+      const outId = r.outId;
+      const w = chordMode === 'mag' ? Math.max(0.15, r.absVal) : 1;
+
+      const k = sec + '|' + outId;
+      const cur = flowMap.get(k) ?? { sec, outId, weight: 0, count: 0, netVal: 0 };
+      cur.weight += w;
+      cur.count += 1;
+      cur.netVal += r.netVal;
+      flowMap.set(k, cur);
+
+      const st = secTotals.get(sec) ?? { weight: 0, count: 0, netVal: 0 };
+      st.weight += w;
+      st.count += 1;
+      st.netVal += r.netVal;
+      secTotals.set(sec, st);
+
+      const ot = outTotals.get(outId) ?? { weight: 0, count: 0, netVal: 0 };
+      ot.weight += w;
+      ot.count += 1;
+      ot.netVal += r.netVal;
+      outTotals.set(outId, ot);
+    }
+
+    const activeSectors = sectorOrder.filter(s => secTotals.has(s));
+    const activeOutcomes = outcomeDefs.filter(o => outTotals.has(o.id));
+    const totalWeight = [...secTotals.values()].reduce((s, x) => s + x.weight, 0) || 1;
+
+    const topY = 8;
+    const botY = 202;
+    const spanY = botY - topY;
+    const barW = 8;
+    const leftBarX = 68;
+    const rightBarX = W - 68 - barW;
+    const x0 = leftBarX + barW + 0.5;
+    const x1 = rightBarX - 0.5;
+
+    function layoutColumn(items, gapPx) {
+      const n = items.length;
+      const totalGap = gapPx * Math.max(0, n - 1);
+      const avail = Math.max(40, spanY - totalGap);
+      const minH = Math.min(11, Math.floor(avail / Math.max(1, n * 2.1)));
+      const flexH = Math.max(0, avail - minH * n);
+      let yPtr = topY;
+      return items.map(item => {
+        const h = minH + flexH * (item.weight / totalWeight);
+        const node = { ...item, y0: yPtr, y1: yPtr + h, h, cy: yPtr + h / 2 };
+        yPtr += h + gapPx;
+        return node;
+      });
+    }
+
+    const leftNodesArr = layoutColumn(
+      activeSectors.map((sec, idx) => ({
+        id: sec,
+        label: sec,
+        color: palette.series[idx % palette.series.length],
+        ...secTotals.get(sec),
+      })),
+      7
+    );
+    const rightNodesArr = layoutColumn(
+      activeOutcomes.map(o => ({
+        ...o,
+        ...outTotals.get(o.id),
+      })),
+      9
+    );
+
+    const secNodes = new Map(leftNodesArr.map(n => [n.id, n]));
+    const outNodes = new Map(rightNodesArr.map(n => [n.id, n]));
+
+    for (const sNode of leftNodesArr) {
+      const sFlows = activeOutcomes.map(o => flowMap.get(sNode.id + '|' + o.id)).filter(Boolean);
+      const sSum = sFlows.reduce((acc, f) => acc + f.weight, 0) || 1;
+      let ptr = sNode.y0;
+      for (const f of sFlows) {
+        const fh = (sNode.h * f.weight) / sSum;
+        f.sy0 = ptr;
+        f.sy1 = ptr + fh;
+        ptr += fh;
+      }
+    }
+
+    for (const oNode of rightNodesArr) {
+      const oFlows = activeSectors.map(sec => flowMap.get(sec + '|' + oNode.id)).filter(Boolean);
+      const oSum = oFlows.reduce((acc, f) => acc + f.weight, 0) || 1;
+      let ptr = oNode.y0;
+      for (const f of oFlows) {
+        const fh = (oNode.h * f.weight) / oSum;
+        f.ty0 = ptr;
+        f.ty1 = ptr + fh;
+        ptr += fh;
+      }
+    }
+
+    const defs = svgEl(svg, 'defs', {});
+    const gBands = svgEl(svg, 'g', {});
+    const gNodes = svgEl(svg, 'g', {});
+    const gLabels = svgEl(svg, 'g', {});
+
+    const baseFillOp = palette.isDark ? '0.28' : '0.23';
+    const baseStrokeOp = palette.isDark ? '0.15' : '0.11';
+
+    const defaultFoot = `${records.length}笔流转 · 点击节点或流带看明细`;
+    const footText = svgEl(svg, 'text', {
+      x: Math.round(W / 2), y: 223, 'text-anchor': 'middle', fill: palette.axis,
+      'font-size': 10.5, 'font-family': 'var(--mono)',
+    }, defaultFoot);
+
+    const cx0 = (x0 + (x1 - x0) * 0.42).toFixed(1);
+    const cx1 = (x0 + (x1 - x0) * 0.58).toFixed(1);
+    const bandItems = [];
+    let bandIdx = 0;
+
+    for (const sNode of leftNodesArr) {
+      for (const oDef of activeOutcomes) {
+        const f = flowMap.get(sNode.id + '|' + oDef.id);
+        if (!f) continue;
+        const oNode = outNodes.get(f.outId);
+        const gradId = 'flowGrad_' + (bandIdx++);
+        const grad = svgEl(defs, 'linearGradient', {
+          id: gradId,
+          gradientUnits: 'userSpaceOnUse',
+          x1: x0.toFixed(1),
+          y1: '0',
+          x2: x1.toFixed(1),
+          y2: '0',
+        });
+        svgEl(grad, 'stop', { offset: '0%', 'stop-color': sNode.color });
+        svgEl(grad, 'stop', { offset: '100%', 'stop-color': oNode.color });
+
+        const dPath = [
+          `M ${x0.toFixed(1)} ${f.sy0.toFixed(2)}`,
+          `C ${cx0} ${f.sy0.toFixed(2)}, ${cx1} ${f.ty0.toFixed(2)}, ${x1.toFixed(1)} ${f.ty0.toFixed(2)}`,
+          `L ${x1.toFixed(1)} ${f.ty1.toFixed(2)}`,
+          `C ${cx1} ${f.ty1.toFixed(2)}, ${cx0} ${f.sy1.toFixed(2)}, ${x0.toFixed(1)} ${f.sy1.toFixed(2)}`,
+          'Z',
+        ].join(' ');
+
+        const paintRef = `url(#${gradId})`;
+        const band = svgEl(gBands, 'path', {
+          d: dPath,
+          fill: paintRef,
+          'fill-opacity': baseFillOp,
+          stroke: paintRef,
+          'stroke-opacity': baseStrokeOp,
+          'stroke-width': 0.6,
+          class: 'flow-band',
+        });
+        const rKey = 'R:' + f.sec + '|' + f.outId;
+        bandItems.push({
+          key: rKey,
+          node: band,
+          flow: f,
+          color: oNode.color,
+          outLabel: oNode.label,
+        });
+      }
+    }
+
+    const nodeEls = new Map();
+    const labelEls = new Map();
+    const swatchByKey = new Map();
+
+    for (const item of bandItems) swatchByKey.set(item.key, item.color);
+
+    for (const sNode of leftNodesArr) {
+      const key = 'S:' + sNode.id;
+      swatchByKey.set(key, sNode.color);
+      const rect = svgEl(gNodes, 'rect', {
+        x: leftBarX,
+        y: sNode.y0.toFixed(2),
+        width: barW,
+        height: Math.max(2, sNode.h).toFixed(2),
+        rx: 2,
+        fill: sNode.color,
+        class: 'flow-node',
+      });
+      nodeEls.set(key, rect);
+
+      const lbl = svgEl(gLabels, 'text', {
+        x: leftBarX - 6,
+        y: (sNode.cy + 3.8).toFixed(1),
+        'text-anchor': 'end',
+        fill: palette.text,
+        'font-size': 10.5,
+        'font-family': 'var(--mono)',
+        class: 'flow-hit',
+      }, `${sNode.label} ${sNode.count}`);
+      labelEls.set(key, lbl);
+
+      const hit = svgEl(gLabels, 'rect', {
+        x: 0,
+        y: (sNode.cy - Math.max(9, sNode.h / 2)).toFixed(1),
+        width: leftBarX + barW,
+        height: Math.max(18, sNode.h).toFixed(1),
+        fill: 'transparent',
+        class: 'flow-hit',
+      });
+      bindNodeEvents(key, sNode, sNode.color, hit);
+      bindNodeEvents(key, sNode, sNode.color, rect);
+      bindNodeEvents(key, sNode, sNode.color, lbl);
+    }
+
+    for (const oNode of rightNodesArr) {
+      const key = 'O:' + oNode.id;
+      swatchByKey.set(key, oNode.color);
+      const rect = svgEl(gNodes, 'rect', {
+        x: rightBarX,
+        y: oNode.y0.toFixed(2),
+        width: barW,
+        height: Math.max(2, oNode.h).toFixed(2),
+        rx: 2,
+        fill: oNode.color,
+        class: 'flow-node',
+      });
+      nodeEls.set(key, rect);
+
+      const lbl = svgEl(gLabels, 'text', {
+        x: rightBarX + barW + 6,
+        y: (oNode.cy + 3.8).toFixed(1),
+        'text-anchor': 'start',
+        fill: oNode.color,
+        'font-size': 10.5,
+        'font-family': 'var(--mono)',
+        class: 'flow-hit',
+      }, `${oNode.label} ${oNode.count}`);
+      labelEls.set(key, lbl);
+
+      const hit = svgEl(gLabels, 'rect', {
+        x: rightBarX,
+        y: (oNode.cy - Math.max(9, oNode.h / 2)).toFixed(1),
+        width: W - rightBarX,
+        height: Math.max(18, oNode.h).toFixed(1),
+        fill: 'transparent',
+        class: 'flow-hit',
+      });
+      bindNodeEvents(key, oNode, oNode.color, hit);
+      bindNodeEvents(key, oNode, oNode.color, rect);
+      bindNodeEvents(key, oNode, oNode.color, lbl);
+    }
+
+    function applyHighlightKey(key) {
+      if (!key || !buckets.has(key)) {
+        tooltip.style.display = 'none';
+        footText.textContent = defaultFoot;
+        footText.setAttribute('fill', palette.axis);
+        for (const b of bandItems) {
+          b.node.setAttribute('fill-opacity', baseFillOp);
+          b.node.setAttribute('stroke-opacity', baseStrokeOp);
+        }
+        for (const n of nodeEls.values()) n.style.opacity = '1';
+        for (const l of labelEls.values()) l.style.opacity = '1';
+        return;
+      }
+
+      const [kind, rest] = [key[0], key.slice(2)];
+      const bucket = buckets.get(key);
+      const wr = bucket.count > 0 ? Math.round((bucket.wins / bucket.count) * 100) : 0;
+
+      for (const b of bandItems) {
+        const hit = kind === 'R'
+          ? (b.flow.sec + '|' + b.flow.outId) === rest
+          : kind === 'S'
+            ? b.flow.sec === rest
+            : b.flow.outId === rest;
+        b.node.setAttribute('fill-opacity', hit ? '0.74' : '0.05');
+        b.node.setAttribute('stroke-opacity', hit ? '0.88' : '0.04');
+      }
+
+      for (const [k, node] of nodeEls.entries()) {
+        let active = false;
+        if (kind === 'R') {
+          const [rSec, rOut] = rest.split('|');
+          active = k === 'S:' + rSec || k === 'O:' + rOut;
+        } else if (k === key) {
+          active = true;
+        } else {
+          const otherId = k.slice(2);
+          active = kind === 'S' ? flowMap.has(rest + '|' + otherId) : flowMap.has(otherId + '|' + rest);
+        }
+        const op = active ? '1' : '0.26';
+        node.style.opacity = op;
+        const lbl = labelEls.get(k);
+        if (lbl) lbl.style.opacity = op;
+      }
+
+      footText.textContent = `${bucket.title} · ${bucket.count}笔 · ${wr}%胜 · ${fmtSignedCurrency(bucket.netVal)}`;
+      footText.setAttribute('fill', bucket.netVal > 0 ? palette.pos : bucket.netVal < 0 ? palette.neg : palette.text);
+    }
+
+    function restoreOrReset() {
+      tooltip.style.display = 'none';
+      applyHighlightKey(flowPinnedKey);
+    }
+
+    flowResetVisualFn = () => applyHighlightKey(null);
+
+    function togglePin(key, swatchColor, ev) {
+      ev.stopPropagation();
+      tooltip.style.display = 'none';
+      if (flowPinnedKey === key) {
+        closeFlowPopover();
+        return;
+      }
+      flowPinnedKey = key;
+      applyHighlightKey(key);
+      openFlowPopover(key, swatchColor, ev, false);
+    }
+
+    function bindNodeEvents(key, info, color, targetEl) {
+      targetEl.onmouseenter = () => {
+        if (!flowPinnedKey) applyHighlightKey(key);
+      };
+      targetEl.onmouseleave = () => {
+        if (!flowPinnedKey) restoreOrReset();
+      };
+      targetEl.onclick = ev => togglePin(key, color, ev);
+    }
+
+    for (const item of bandItems) {
+      item.node.onmousemove = ev => {
+        if (flowPinnedKey) return;
+        applyHighlightKey(item.key);
+        tooltip.replaceChildren(
+          span(`${item.flow.sec} → ${item.outLabel} (${item.flow.count}笔)`, 'tt-time'),
+          document.createElement('br'),
+          span(fmtSignedCurrency(item.flow.netVal), 'tt-val ' + signCls(item.flow.netVal))
+        );
+        tooltip.style.display = 'block';
+        const rect = svg.getBoundingClientRect();
+        tooltip.style.left = Math.max(6, Math.min(rect.width - tooltip.offsetWidth - 6, ev.clientX - rect.left + 10)) + 'px';
+        tooltip.style.top = Math.max(6, Math.min(rect.height - 52, ev.clientY - rect.top - 36)) + 'px';
+      };
+      item.node.onmouseleave = () => {
+        if (!flowPinnedKey) restoreOrReset();
+      };
+      item.node.onclick = ev => togglePin(item.key, item.color, ev);
+    }
+
+    if (flowPinnedKey) {
+      if (buckets.has(flowPinnedKey)) {
+        applyHighlightKey(flowPinnedKey);
+        openFlowPopover(flowPinnedKey, swatchByKey.get(flowPinnedKey), null, true);
+      } else {
+        closeFlowPopover();
+      }
+    }
+  }
+
+  function renderChart() {
+    const svg = el('chartSvg');
+    const tooltip = el('chartTooltip');
+    svg.replaceChildren();
+    tooltip.style.display = 'none';
+    if (!stateData) return;
+
+    const W = Math.max(360, Math.round(svg.clientWidth || 860));
+    const H = 255;
+    const leftPad = 68;
+    const rightEdge = W - 16;
+    const plotW = Math.max(120, rightEdge - leftPad);
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+    const palette = chartPalette();
+    const history = Array.isArray(stateData.history) ? stateData.history : (Array.isArray(stateData.chart) ? stateData.chart : []);
+    const end = history.at(-1)?.ts ?? 0;
+    const hours = { '1h': 1, '2h': 2, '4h': 4, '8h': 8, '1d': 24 };
+    const cutoff = currentTf === 'all' ? -Infinity : end - hours[currentTf] * 3600000;
+    const rawPoints = history.filter(p => p.ts >= cutoff && Number.isFinite(p[currentMetric]));
+    const points = downsampleMinMax(rawPoints, currentMetric, 500);
+
+    function draw(type, attrs, content) {
+      const node = document.createElementNS('http://www.w3.org/2000/svg', type);
+      for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+      if (content != null) node.textContent = content;
+      svg.append(node);
+      return node;
+    }
+
+    if (!points.length) {
+      text('chartRangeInfo', '');
+      draw('text', { x: Math.round(W / 2), y: 128, fill: palette.axis, 'text-anchor': 'middle', 'font-size': 12 }, '无数据');
+      return;
+    }
+
+    const first = rawPoints[0];
+    const last = rawPoints.at(-1);
+    let low = Infinity, high = -Infinity;
+    for (const p of rawPoints) {
+      low = Math.min(low, p[currentMetric]);
+      high = Math.max(high, p[currentMetric]);
+    }
+    const format = n => currentMetric === 'ddPct' ? fmtPct(n) : currentMetric === 'unitNav' ? num(n, 4) : fmtCurrency(n);
+    const diffVal = last[currentMetric] - first[currentMetric];
+    const diffPct = first[currentMetric] > 0 ? (diffVal / first[currentMetric] * 100) : null;
+
+    const infoNodes = [span(`低 ${format(low)} · 高 ${format(high)}`)];
+    if (currentMetric !== 'ddPct' && diffPct !== null) {
+      infoNodes.push(span(' · '), span(fmtSignedPct(diffPct), signCls(diffVal)));
+    }
+    el('chartRangeInfo').replaceChildren(...infoNodes);
+
+    const padSpan = (high - low || Math.abs(high) || 1) * 0.12;
+    const yMin = low - padSpan;
+    const yMax = high + padSpan;
+    const x = ts => first.ts === last.ts ? leftPad + plotW / 2 : leftPad + plotW * (ts - first.ts) / (last.ts - first.ts);
+    const y = n => 222 - 202 * (n - yMin) / (yMax - yMin);
+
+    for (let i = 0; i <= 4; i++) {
+      const n = yMin + i * (yMax - yMin) / 4;
+      draw('line', { x1: leftPad, x2: rightEdge, y1: y(n), y2: y(n), stroke: palette.grid, 'stroke-width': 1 });
+      draw('text', {
+        x: leftPad - 8, y: y(n) + 4, 'text-anchor': 'end', fill: palette.axis,
+        'font-size': 11, 'font-family': 'var(--mono)',
+      }, format(n));
+    }
+
+    if ((currentMetric === 'combinedEqUsd' || currentMetric === 'totalEqUsd') && first.ts !== last.ts) {
+      draw('line', {
+        x1: leftPad, x2: rightEdge, y1: y(first[currentMetric]), y2: y(first[currentMetric]),
+        stroke: palette.base, 'stroke-dasharray': '3,3', 'stroke-width': 1,
+      });
+    }
+
+    const midTs = first.ts + (last.ts - first.ts) / 2;
+    draw('text', { x: leftPad, y: 244, fill: palette.axis, 'font-size': 11, 'font-family': 'var(--mono)' }, fmtShortTime(first.ts));
+    if (last.ts !== first.ts) {
+      draw('text', { x: Math.round(leftPad + plotW / 2), y: 244, 'text-anchor': 'middle', fill: palette.axis, 'font-size': 11, 'font-family': 'var(--mono)' }, fmtShortTime(midTs));
+      draw('text', { x: rightEdge, y: 244, 'text-anchor': 'end', fill: palette.axis, 'font-size': 11, 'font-family': 'var(--mono)' }, fmtShortTime(last.ts));
+    }
+
+    const polyPts = points.map(p => x(p.ts).toFixed(1) + ',' + y(p[currentMetric]).toFixed(1));
+    if (points.length > 1) {
+      const defs = draw('defs', {});
+      const areaGrad = svgEl(defs, 'linearGradient', { id: 'eqAreaGrad', x1: '0', y1: '0', x2: '0', y2: '1' });
+      svgEl(areaGrad, 'stop', { offset: '0%', 'stop-color': palette.line, 'stop-opacity': palette.areaOp });
+      svgEl(areaGrad, 'stop', { offset: '100%', 'stop-color': palette.line, 'stop-opacity': '0' });
+      const firstX = x(points[0].ts).toFixed(1);
+      const lastX = x(points.at(-1).ts).toFixed(1);
+      draw('polygon', {
+        points: `${firstX},222 ${polyPts.join(' ')} ${lastX},222`,
+        fill: 'url(#eqAreaGrad)',
+      });
+    }
+    draw('polyline', {
+      points: polyPts.join(' '),
+      fill: 'none',
+      stroke: palette.line,
+      'stroke-width': 1.65,
+      'stroke-linejoin': 'round',
+      'stroke-linecap': 'round',
+    });
+    draw('circle', {
+      cx: x(last.ts),
+      cy: y(last[currentMetric]),
+      r: 3.5,
+      fill: palette.panelBg,
+      stroke: palette.line,
+      'stroke-width': 1.8,
+    });
+
+    const crossV = draw('line', {
+      x1: 0, x2: 0, y1: 20, y2: 222,
+      stroke: palette.base, 'stroke-dasharray': '2,2', 'stroke-width': 1, visibility: 'hidden',
+    });
+    const hoverDot = draw('circle', {
+      cx: 0, cy: 0, r: 4,
+      fill: palette.panelBg, stroke: palette.line, 'stroke-width': 2, visibility: 'hidden',
+    });
+
+    svg.onmousemove = event => {
+      const rect = svg.getBoundingClientRect();
+      const offset = (event.clientX - rect.left) / rect.width * W;
+      const nearest = points.reduce((a, b) => Math.abs(x(a.ts) - offset) <= Math.abs(x(b.ts) - offset) ? a : b);
+      const nx = x(nearest.ts), ny = y(nearest[currentMetric]);
+      crossV.setAttribute('x1', nx);
+      crossV.setAttribute('x2', nx);
+      crossV.setAttribute('visibility', 'visible');
+      hoverDot.setAttribute('cx', nx);
+      hoverDot.setAttribute('cy', ny);
+      hoverDot.setAttribute('visibility', 'visible');
+
+      const ptDiff = nearest[currentMetric] - first[currentMetric];
+      const nodes = [
+        span(fmtTime(nearest.ts), 'tt-time'),
+        document.createElement('br'),
+        span(format(nearest[currentMetric]), 'tt-val'),
+      ];
+      if (currentMetric === 'combinedEqUsd' || currentMetric === 'totalEqUsd') {
+        nodes.push(span(' ' + fmtSignedCurrency(ptDiff), signCls(ptDiff)));
+      }
+      tooltip.replaceChildren(...nodes);
+      tooltip.style.display = 'block';
+      tooltip.style.left = Math.max(8, Math.min(rect.width - tooltip.offsetWidth - 8, event.clientX - rect.left + 12)) + 'px';
+      tooltip.style.top = '10px';
+    };
+
+    svg.onmouseleave = () => {
+      tooltip.style.display = 'none';
+      crossV.setAttribute('visibility', 'hidden');
+      hoverDot.setAttribute('visibility', 'hidden');
+    };
+  }
+
+  syncThemeButtons();
+
+  if (location.protocol === 'file:') {
+    autoRefresh = false;
+    el('fileControl').hidden = false;
+    el('fileInput').onchange = loadData;
+    el('autoBtn').hidden = true;
+    el('refreshBtn').hidden = true;
+  }
+
+  window.addEventListener('resize', () => {
+    if (stateData) {
+      renderChart();
+      renderBarChart();
+      renderChordChart();
+      if (flowPinnedKey) positionFlowPopover(flowAnchorPoint);
+    }
+  });
+  loadData();
+  setInterval(() => {
+    if (!autoRefresh || loading) return;
+    if (--countdown <= 0) loadData();
+    text('autoBtn', Math.max(0, countdown) + 's');
+  }, 1000);
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "okx-trade": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/../../../scripts/okx_readonly.mjs",
+        "--mcp",
+        "--read-only",
+        "--modules",
+        "market,account,spot,swap,futures,option,earn,bot.all,smartmoney,news"
+      ],
+      "cwd": "${PLUGIN_ROOT}/../../.."
+    }
+  }
+}

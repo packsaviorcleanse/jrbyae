@@ -1,0 +1,34 @@
+{
+  "name": "aether-v10-trading",
+  "version": "10.0.0-beta.1",
+  "description": "AETHER-V10 public beta · Personal research and self-directed trading · Rust and Go",
+  "license": "SEE LICENSE IN LICENSE",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/build.mjs --test && node --test scripts/*.test.mjs && node scripts/immutable_floors.mjs",
+    "verify:offline": "node scripts/v10_acceptance_verify.mjs --skip-live-okx --items 5,6,7",
+    "verify": "node scripts/v10_acceptance_verify.mjs --skip-live-okx",
+    "verify:live": "NODE_USE_ENV_PROXY=1 node scripts/v10_acceptance_verify.mjs --live-okx",
+    "history": "NODE_USE_ENV_PROXY=1 node scripts/prepare_history.mjs",
+    "backtest": "node backtest/v10_acceptance_backtest.mjs",
+    "daemon": "NODE_USE_ENV_PROXY=1 ./bin/v9-daemon",
+    "status": "NODE_USE_ENV_PROXY=1 ./bin/v9 status",
+    "brief": "NODE_USE_ENV_PROXY=1 ./bin/v9 brief",
+    "scan": "NODE_USE_ENV_PROXY=1 ./bin/v9 scan --top 10",
+    "sync": "NODE_USE_ENV_PROXY=1 ./bin/v9 sync",
+    "evolve": "NODE_USE_ENV_PROXY=1 ./bin/v9 evolve --mode daily_full --days 180 --challengers 64",
+    "bench": "./bin/v9 bench",
+    "dashboard": "node dashboard/server.mjs",
+    "okx": "node scripts/okx_readonly.mjs",
+    "okx-mcp": "node scripts/okx_readonly.mjs --mcp"
+  },
+  "dependencies": {
+    "@okx_ai/okx-trade-cli": "^1.5.2",
+    "@okx_ai/okx-trade-mcp": "^1.5.2"
+  }
+}

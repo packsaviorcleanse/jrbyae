@@ -1,0 +1,67 @@
+# free signals: https://194-242-56-10.sslip.io/m/gh
+# Dependencies & OS metadata
+node_modules/
+.DS_Store
+*.log
+
+# Local secrets, credentials & personal account overrides (NEVER commit!)
+.env
+.env.*
+config.toml
+.okx/
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+config/v9.local.json
+.local_backup/
+
+# Native build outputs
+rust-core/target/
+bin/
+
+# Local market bar cache (fetched on demand via `./bin/v9 sync`)
+data/*
+!data/.gitkeep
+
+# Local runtime trading state, snapshots & personal trade ledgers
+# (Only `state/governance.json` and `state/v9/active_genome.json` are tracked)
+state/*
+!state/governance.json
+!state/v9/
+state/v9/*
+!state/v9/active_genome.json
+journal/*
+!journal/.gitkeep
+memory/
+dashboard/snapshot.json
+dashboard/snapshot.js
+
+# Runtime sockets, PIDs, locks & temp files
+*.sock
+*.pid
+*.tmp
+
+# Keep local exports, archives and diagnostic data private.
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.bundle
+*.patch
+*.diff
+*.bak
+*.har
+*.sqlite*
+*.db
+*.csv
+*.jsonl
+*.ndjson
+*.dmp
+*.core
+*.trace
+*.prof
+*.pprof
+config/*.local.*
+!config/v9.local.example.json

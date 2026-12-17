@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "10.0",
+  "thresholdsVersion": "v10.0_autonomous",
+  "promotionMode": "SHADOW_GATED_AUTO_ROLLBACK",
+  "protectedPaths": [
+    "scripts/immutable_floors.mjs",
+    "state/governance.json"
+  ],
+  "floorsSha256": "e7744772c24784a921ab49237e60b680d59111d4db9eda4d8a6ed1709f9f16af"
+}
